@@ -63,7 +63,8 @@ const quotes = [
     category: "Justice",
     author: "Quaid-e-Azam Muhammad Ali Jinnah",
     date: "11 August 1947",
-    occasion: "Presidential Address to the First Constituent Assembly of Pakistan",
+    occasion:
+      "Presidential Address to the First Constituent Assembly of Pakistan",
     source: "National Assembly of Pakistan",
     url: "https://na.gov.pk/en/content.php?id=74",
   },
@@ -99,7 +100,8 @@ const quotes = [
     category: "Leadership",
     author: "Quaid-e-Azam Muhammad Ali Jinnah",
     date: "11 August 1947",
-    occasion: "Presidential Address to the First Constituent Assembly of Pakistan",
+    occasion:
+      "Presidential Address to the First Constituent Assembly of Pakistan",
     source: "National Assembly of Pakistan",
     url: "https://na.gov.pk/en/content.php?id=74",
   },
@@ -108,7 +110,8 @@ const quotes = [
     category: "Justice",
     author: "Quaid-e-Azam Muhammad Ali Jinnah",
     date: "11 August 1947",
-    occasion: "Presidential Address to the First Constituent Assembly of Pakistan",
+    occasion:
+      "Presidential Address to the First Constituent Assembly of Pakistan",
     source: "National Assembly of Pakistan",
     url: "https://na.gov.pk/en/content.php?id=74",
   },
@@ -244,6 +247,14 @@ export default function Home() {
       ? quotes
       : quotes.filter((q) => q.category === quoteCategory);
 
+  const navigateToSection = (event, id) => {
+    event.preventDefault();
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.history.replaceState(null, "", `#${id}`);
+  };
+
   useEffect(() => {
     if (lightbox === null) return;
     const onKey = (event) => {
@@ -336,6 +347,7 @@ export default function Home() {
             >
               <a
                 href="#biography"
+                onClick={(event) => navigateToSection(event, "biography")}
                 style={{
                   height: 54,
                   padding: "0 22px",
@@ -351,6 +363,7 @@ export default function Home() {
               </a>
               <a
                 href="#timeline"
+                onClick={(event) => navigateToSection(event, "timeline")}
                 style={{
                   height: 54,
                   padding: "0 22px",
@@ -1265,7 +1278,6 @@ export default function Home() {
         </div>
       </section>
 
-
       <section
         id="archives"
         className="section scroll-section"
@@ -1407,7 +1419,13 @@ export default function Home() {
                     alt={title}
                     fill
                     sizes="33vw"
-                    style={{ objectFit: "cover" }}
+                    style={{
+                      objectFit: "cover",
+                      objectPosition:
+                        title === "Muslim League Working Committee"
+                          ? "center"
+                          : "top",
+                    }}
                   />
                 </div>
                 <div style={{ padding: 20 }}>
@@ -1566,10 +1584,8 @@ export default function Home() {
         style={{ background: "var(--surface)" }}
       >
         <div className="container-wide">
-          <Reveal>
-            <div className="eyebrow">Source directory</div>
-            <h2 className="serif section-title">Authoritative Institutions</h2>
-          </Reveal>
+          <div className="eyebrow">Source directory</div>
+          <h2 className="serif section-title">Authoritative Institutions</h2>
           <div
             style={{
               display: "grid",
