@@ -380,6 +380,39 @@ function SceneComposition({
   );
 }
 
+function applyTimelineScrollProgress({
+  progress,
+  rootNode,
+  camera,
+  markerRefs,
+  timelineStart,
+  width,
+  onProgress,
+  invalidate,
+}) {
+  onProgress?.(progress);
+  rootNode.rotation.y = (progress - 0.5) * 0.08;
+  rootNode.rotation.x = Math.sin(progress * Math.PI * 2) * 0.035;
+  rootNode.position.y = Math.sin(progress * Math.PI * 2) * 0.08;
+  rootNode.position.z = Math.cos(progress * Math.PI * 2) * 0.14;
+  camera.position.set(
+    timelineStart + progress * (timeline.length - 1) * 1.75,
+    0.35 + Math.sin(progress * Math.PI) * 0.28,
+    width < 700 ? 8.5 : 8,
+  );
+  camera.lookAt(camera.position.x, -0.1, 0);
+  markerRefs.current.forEach((marker, index) => {
+    if (!marker) return;
+    const closeness = Math.max(
+      0,
+      1 - Math.abs(index / (timeline.length - 1) - progress) * 4,
+    );
+    marker.material.emissiveIntensity = 0.16 + closeness * 1.8;
+    marker.scale.setScalar(1 + closeness * 0.22);
+  });
+  invalidate();
+}
+
 function SceneScrollRig({
   scene,
   root,
@@ -403,50 +436,56 @@ function SceneScrollRig({
     const triggerElement = document.getElementById(triggerId);
     if (!triggerElement || !root.current) return undefined;
     const timelineStart = -((timeline.length - 1) * 1.75) / 2;
-    const shouldPinTimeline = isTimeline;
+    const rootNode = root.current;
+
+    if (isTimeline) {
+      const syncTimeline = (progress) =>
+        applyTimelineScrollProgress({
+          progress,
+          rootNode,
+          camera,
+          markerRefs,
+          timelineStart,
+          width: size.width,
+          onProgress,
+          invalidate,
+        });
+
+      const onTimelineProgress = (event) => {
+        syncTimeline(event.detail);
+      };
+
+      triggerElement.addEventListener(
+        "timeline-scroll-progress",
+        onTimelineProgress,
+      );
+      syncTimeline(ScrollTrigger.getById("timeline-3d-story")?.progress ?? 0);
+      return () => {
+        triggerElement.removeEventListener(
+          "timeline-scroll-progress",
+          onTimelineProgress,
+        );
+      };
+    }
 
     const scrollTrigger = ScrollTrigger.create({
       trigger: triggerElement,
-      start: isTimeline ? "top 88px" : "top bottom",
-      end: isTimeline
-        ? () => `+=${Math.max(window.innerHeight * 1.5, 1200)}`
-        : "bottom top",
-      scrub: isTimeline ? 0.6 : false,
-      pin: shouldPinTimeline ? triggerElement : false,
-      anticipatePin: shouldPinTimeline ? 1 : 0,
-      invalidateOnRefresh: isTimeline,
+      start: "top bottom",
+      end: "bottom top",
+      scrub: false,
       onUpdate: (self) => {
         const progress = self.progress;
         onProgress?.(progress);
-        root.current.rotation.y = (progress - 0.5) * (isTimeline ? 0.08 : 0.34);
-        root.current.rotation.x = Math.sin(progress * Math.PI * 2) * 0.035;
-        root.current.position.y = Math.sin(progress * Math.PI * 2) * 0.08;
-        root.current.position.z = Math.cos(progress * Math.PI * 2) * 0.14;
-
-        if (isTimeline) {
-          camera.position.set(
-            timelineStart + progress * (timeline.length - 1) * 1.75,
-            0.35 + Math.sin(progress * Math.PI) * 0.28,
-            size.width < 700 ? 8.5 : 8,
-          );
-          camera.lookAt(camera.position.x, -0.1, 0);
-          markerRefs.current.forEach((marker, index) => {
-            if (!marker) return;
-            const closeness = Math.max(
-              0,
-              1 - Math.abs(index / (timeline.length - 1) - progress) * 4,
-            );
-            marker.material.emissiveIntensity = 0.16 + closeness * 1.8;
-            marker.scale.setScalar(1 + closeness * 0.22);
-          });
-        } else {
-          camera.position.set(
-            Math.sin(progress * Math.PI * 2) * 0.16,
-            0.15 + Math.cos(progress * Math.PI * 2) * 0.1,
-            size.width < 700 ? 8.5 : 7.8,
-          );
-          camera.lookAt(0, 0, 0);
-        }
+        rootNode.rotation.y = (progress - 0.5) * 0.34;
+        rootNode.rotation.x = Math.sin(progress * Math.PI * 2) * 0.035;
+        rootNode.position.y = Math.sin(progress * Math.PI * 2) * 0.08;
+        rootNode.position.z = Math.cos(progress * Math.PI * 2) * 0.14;
+        camera.position.set(
+          Math.sin(progress * Math.PI * 2) * 0.16,
+          0.15 + Math.cos(progress * Math.PI * 2) * 0.1,
+          size.width < 700 ? 8.5 : 7.8,
+        );
+        camera.lookAt(0, 0, 0);
         invalidate();
       },
     });

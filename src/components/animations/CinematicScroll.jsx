@@ -13,6 +13,29 @@ export default function CinematicScroll() {
     if (!ref.current) return;
     const mm = gsap.matchMedia();
 
+    const pinTimelineStory = () => {
+      const timelineStory = document.getElementById("timeline-3d-story");
+      if (!timelineStory) return;
+      const notify = (self) => {
+        timelineStory.dispatchEvent(
+          new CustomEvent("timeline-scroll-progress", {
+            detail: self.progress,
+          }),
+        );
+      };
+      ScrollTrigger.create({
+        id: "timeline-3d-story",
+        trigger: timelineStory,
+        start: "top 88px",
+        end: () => `+=${Math.max(window.innerHeight * 1.5, 1200)}`,
+        pin: timelineStory,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: notify,
+        onRefresh: notify,
+      });
+    };
+
     mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
         const hero = document.querySelector("#home > section:first-of-type");
@@ -51,6 +74,8 @@ export default function CinematicScroll() {
           })
             .fromTo(cards, { y: 64, opacity: 0.28 }, { y: 0, opacity: 1, stagger: 0.12, ease: "none" });
         }
+
+        pinTimelineStory();
 
         const timeline = document.getElementById("timeline");
         if (timeline) {
@@ -189,6 +214,8 @@ export default function CinematicScroll() {
 
     mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
+        pinTimelineStory();
+
         document.querySelectorAll("#places .image-card").forEach((card) => {
           gsap.fromTo(card.querySelector("img"), {
             yPercent: 3,

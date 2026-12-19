@@ -583,7 +583,7 @@ button:not(:disabled):active {
     );
 }
 #timeline {
-  padding-bottom: max(100svh, 192px);
+  padding-bottom: max(10svh, 192px);
 }
 .timeline-3d-heading .section-title {
   margin-bottom: 0;

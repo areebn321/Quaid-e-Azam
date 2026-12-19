@@ -476,7 +476,7 @@ export default function Home() {
                     setTimelineCategory(cat);
                     setTimelineIndex(0);
                   }}
-                  className={`filter-button ${timelineCategory === cat ? "active" : ""}`}
+                  className={`filter-button my-1 ${timelineCategory === cat ? "active" : ""}`}
                 >
                   {cat}
                 </button>
@@ -870,7 +870,7 @@ export default function Home() {
               <button
                 key={c}
                 onClick={() => setQuoteCategory(c)}
-                className={`filter-button ${quoteCategory === c ? "active" : ""}`}
+                className={`filter-button my-1 ${quoteCategory === c ? "active" : ""}`}
               >
                 {c}
               </button>
@@ -1038,7 +1038,7 @@ export default function Home() {
                   <button
                     key={c}
                     onClick={() => setGalleryCategory(c)}
-                    className={`filter-button ${galleryCategory === c ? "active" : ""}`}
+                    className={`filter-button my-1 ${galleryCategory === c ? "active" : ""}`}
                   >
                     {c}
                   </button>
