@@ -1272,10 +1272,8 @@ export default function Home() {
         style={{ background: "var(--surface)" }}
       >
         <div className="container-wide">
-          <Reveal>
-            <div className="eyebrow">Primary & institutional sources</div>
-            <h2 className="serif section-title">Historical Documents</h2>
-          </Reveal>
+          <div className="eyebrow">Primary & institutional sources</div>
+          <h2 className="serif section-title">Historical Documents</h2>
           {[
             [
               "Address to the Constituent Assembly",
@@ -1627,6 +1625,9 @@ export default function Home() {
           role="dialog"
           aria-modal="true"
           aria-label="Gallery lightbox"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setLightbox(null);
+          }}
           style={{
             position: "fixed",
             zIndex: 150,
@@ -1647,7 +1648,7 @@ export default function Home() {
             }
             aria-label="Previous image"
           >
-            <ChevronLeft />
+            <ChevronLeft size={28} />
           </button>
           <div
             style={{
@@ -1662,7 +1663,7 @@ export default function Home() {
               onClick={() => setLightbox(null)}
               aria-label="Close lightbox"
             >
-              <X />
+              <X size={28} />
             </button>
             <div style={{ position: "relative", height: "min(62vh,620px)" }}>
               <Image
@@ -1705,7 +1706,7 @@ export default function Home() {
             onClick={() => setLightbox((lightbox + 1) % galleryItems.length)}
             aria-label="Next image"
           >
-            <ChevronRight />
+            <ChevronRight size={28} />
           </button>
         </div>
       )}
@@ -1716,7 +1717,7 @@ export default function Home() {
    .date-mark{border-top:1px solid var(--gold);padding-top:12}.date-mark small{display:block;color:var(--muted)}.date-mark strong{display:block;font-size:20;margin-top:4}
    .filter-button{height:40;padding:0 14px;border:1px solid var(--line);border-radius:20px;background:var(--surface-strong);color:var(--muted);white-space:nowrap}.filter-button.active{background:var(--gold);border-color:var(--gold);color:var(--surface-strong);font-weight:800}
    .arrow-button{width:44;height:44;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);display:grid;place-items:center}.arrow-button:disabled{opacity:.35}
-   .lightbox-control{width:48;height:48;border:1px solid rgba(237,196,154,.35);border-radius:50%;background:rgba(27,42,49,.78);color:#f3eadc;display:grid;place-items:center;justify-self:center}.lightbox-close{position:absolute;z-index:2;right:20px;top:20px;width:44;height:44;border:1px solid rgba(237,196,154,.35);border-radius:50%;background:#1b2a31;color:#f3eadc;display:grid;place-items:center}
+   .lightbox-control{width:56px;height:56px;border:1px solid rgba(237,196,154,.35);border-radius:50%;background:rgba(27,42,49,.78);color:#f3eadc;display:grid;place-items:center;justify-self:center}.lightbox-close{position:absolute;z-index:2;right:20px;top:20px;width:56px;height:56px;border:1px solid rgba(237,196,154,.35);border-radius:50%;background:#1b2a31;color:#f3eadc;display:grid;place-items:center}
    @media(max-width:760px){.intro-grid,.timeline-grid,.biography-grid{grid-template-columns:1fr!important}.movement-row{grid-template-columns:1fr!important}.movement-row .image-card{order:-1}.biography-grid{grid-template-columns:1fr!important}#speeches .container-wide>div{grid-template-columns:1fr!important}.quote-grid{grid-template-columns:1fr!important}#vision .container-wide>div:last-child,#family .container-wide>div:last-child,#legacy .container-wide>div:last-child,#sources .container-wide>div:last-child{grid-template-columns:1fr!important}#places .container-wide>div:last-child{grid-template-columns:1fr!important}#archives article{grid-template-columns:50px 1fr!important}#archives article>div:last-child{grid-column:2}}
   `}</style>
       <CinematicScroll />
