@@ -20,7 +20,6 @@ import {
   HeroScene3D,
   LegacyScene3D,
   MovementScene3D,
-  PlacesScene3D,
   TimelineScene3D,
 } from "@/components/three/MuseumScenes";
 import { timeline } from "@/data/timeline";
@@ -62,16 +61,101 @@ const quotes = [
   {
     text: "You are free; you are free to go to your temples, you are free to go to your mosques or to any other place of worship in this State of Pakistan.",
     category: "Justice",
+    author: "Quaid-e-Azam Muhammad Ali Jinnah",
     date: "11 August 1947",
+    occasion: "Presidential Address to the First Constituent Assembly of Pakistan",
     source: "National Assembly of Pakistan",
     url: "https://na.gov.pk/en/content.php?id=74",
   },
   {
     text: "There is no doubt that the future of our State will and must greatly depend upon the type of education we give to our children.",
     category: "Education",
+    author: "Quaid-e-Azam Muhammad Ali Jinnah",
     date: "Educational address, 1947",
+    occasion: "Message on Education",
     source: "Quaid-i-Azam Academy",
     url: "https://fromjinnahtoquaid.gov.pk/",
+  },
+  {
+    text: "Never forget our motto: Unity, Discipline and Faith.",
+    category: "Unity",
+    author: "Quaid-e-Azam Muhammad Ali Jinnah",
+    date: "30 October 1947",
+    occasion: "Broadcast Address, Radio Pakistan, Lahore",
+    source: "The Light",
+    url: "https://alahmadiyya.org/wp-content/uploads/magazines/english/the-light-pakistan/1947/the-light-19470908.pdf",
+  },
+  {
+    text: "I have no doubt that with Unity, Faith and Discipline we will compare with any nation of the world.",
+    category: "Faith",
+    author: "Quaid-e-Azam Muhammad Ali Jinnah",
+    date: "28 December 1947",
+    occasion: "Address to the Nation",
+    source: "Dawn",
+    url: "https://www.dawn.com/news/1362296",
+  },
+  {
+    text: "I sincerely hope that with your support and your co-operation we shall make this Constituent Assembly an example to the world.",
+    category: "Leadership",
+    author: "Quaid-e-Azam Muhammad Ali Jinnah",
+    date: "11 August 1947",
+    occasion: "Presidential Address to the First Constituent Assembly of Pakistan",
+    source: "National Assembly of Pakistan",
+    url: "https://na.gov.pk/en/content.php?id=74",
+  },
+  {
+    text: "My guiding principle will be justice and complete impartiality, and I am sure that with your support and co-operation, I can look forward to Pakistan becoming one of the greatest nations of the world.",
+    category: "Justice",
+    author: "Quaid-e-Azam Muhammad Ali Jinnah",
+    date: "11 August 1947",
+    occasion: "Presidential Address to the First Constituent Assembly of Pakistan",
+    source: "National Assembly of Pakistan",
+    url: "https://na.gov.pk/en/content.php?id=74",
+  },
+  {
+    text: "The Pakistan scheme is based on what Islam has taught us. Islam stands for equality of manhood. It stands for justice, fair play, nay generosity to non-Muslims, who are like brothers to us.",
+    category: "Justice",
+    author: "Quaid-e-Azam Muhammad Ali Jinnah",
+    date: "2 November 1941",
+    occasion: "Address at Aligarh",
+    source: "Jinnah 150, Quaid-i-Azam University",
+    url: "https://jinnah150.qau.edu.pk/quotes.php",
+  },
+  {
+    text: "Through our perseverance, labour and sacrifice we will make Pakistan a great and powerful nation. Pakistan has come to stay and no power on earth can destroy it.",
+    category: "Progress",
+    author: "Quaid-e-Azam Muhammad Ali Jinnah",
+    date: "17 February 1948",
+    occasion: "Address in Karachi",
+    source: "Jinnah 150, Quaid-i-Azam University",
+    url: "https://jinnah150.qau.edu.pk/quotes.php",
+  },
+  {
+    text: "Let us now plan to build and reconstruct and regenerate our great nation and our sovereign State of Pakistan.",
+    category: "Nation Building",
+    author: "Quaid-e-Azam Muhammad Ali Jinnah",
+    date: "31 August 1947",
+    occasion: "Address at Lahore",
+    source: "Jinnah 150, Quaid-i-Azam University",
+    url: "https://jinnah150.qau.edu.pk/quotes.php",
+  },
+  {
+    text: "God has given us a grand opportunity to show our worth as architects of a new State; let it not be said that we did not prove equal to the task.",
+    category: "Nation Building",
+    author: "Quaid-e-Azam Muhammad Ali Jinnah",
+    date: "11 October 1947",
+    occasion: "Address to Civil, Military and Air Force Officers",
+    source: "Wikiquote",
+    url: "https://en.wikiquote.org/wiki/Muhammad_Ali_Jinnah",
+  },
+  {
+    text: "No nation can rise to the height of glory unless your women are side by side with you.",
+    category: "Leadership",
+    author: "Quaid-e-Azam Muhammad Ali Jinnah",
+    date: "10 March 1944",
+    occasion: "Address to the Muslim University Union, Aligarh",
+    source: "FOSPAH Annual Report",
+    url: "https://www.fospah.gov.pk/SiteImage/Downloads/AR%20%2823-24%29.pdf",
   },
 ];
 const biography = [
@@ -861,7 +945,6 @@ export default function Home() {
               "All",
               "Unity",
               "Faith",
-              "Discipline",
               "Education",
               "Leadership",
               "Justice",
@@ -910,10 +993,13 @@ export default function Home() {
                   >
                     “{q.text}”
                   </blockquote>
+                  <p style={{ color: "var(--muted)", margin: "0 0 20px" }}>
+                    — {q.author}
+                  </p>
                 </div>
                 <div>
                   <small style={{ color: "var(--muted)" }}>
-                    {q.date} · {q.source}
+                    {q.date} · {q.occasion} · {q.source}
                   </small>
                   <a
                     href={q.url}
@@ -1178,7 +1264,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <PlacesScene3D />
+
 
       <section
         id="archives"

@@ -39,6 +39,7 @@ body {
   transition:
     background-color 220ms ease,
     color 220ms ease;
+  scroll-behavior: smooth;
 }
 
 * {
