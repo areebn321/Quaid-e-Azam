@@ -158,7 +158,7 @@ export default function IntroLoader() {
       aria-label="Jinnah Legacy cinematic introduction"
       aria-describedby="intro-status"
     >
-      <LoaderScene3D />
+      {/* <LoaderScene3D /> */}
       <div className="intro-atmosphere" aria-hidden="true" />
       <button
         ref={skipButtonRef}

@@ -180,7 +180,6 @@ button {
 }
 .image-card {
   overflow: hidden;
-  border: 1px solid var(--line);
   background: var(--surface);
   transition:
     transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
@@ -231,7 +230,6 @@ button:not(:disabled):active {
     border-color 0.35s ease,
     box-shadow 0.35s ease;
 }
-
 @media (hover: hover) and (pointer: fine) {
   button:not(:disabled):not(.header-brand):not(.gallery-card):hover {
     transform: translateY(-2px);

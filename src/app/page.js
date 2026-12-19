@@ -691,7 +691,8 @@ export default function Home() {
                     alt={title}
                     fill
                     sizes="45vw"
-                    style={{ objectFit: "cover" }}
+                    className="image-card-image"
+                    style={{ objectFit: "contain" }}
                   />
                 </div>
               </Reveal>
@@ -798,7 +799,7 @@ export default function Home() {
                   : speeches[speechIndex].urdu}
               </blockquote>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button
+                {/* <button
                   className="arrow-button"
                   style={{
                     width: "auto",
@@ -817,7 +818,7 @@ export default function Home() {
                 >
                   <Copy size={15} />
                   Copy excerpt
-                </button>
+                </button> */}
                 <a
                   className="source-link"
                   href={speeches[speechIndex].source}
