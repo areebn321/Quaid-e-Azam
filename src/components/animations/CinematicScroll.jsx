@@ -87,18 +87,38 @@ export default function CinematicScroll() {
 
         const gallery = document.getElementById("gallery");
         if (gallery) {
+          const story = gallery.querySelector(".gallery-story");
           const scene = gallery.querySelector(".gallery-scene");
           const track = gallery.querySelector(".cinematic-gallery-track");
-          if (scene && track) {
+          if (
+            story &&
+            scene &&
+            track &&
+            window.matchMedia("(min-height: 600px)").matches
+          ) {
+            const snapPoints = () => {
+              const distance = Math.max(1, track.scrollWidth - scene.clientWidth);
+              const points = Array.from(track.children, (card) =>
+                Math.min(card.offsetLeft, distance) / distance,
+              );
+              points.push(1);
+              return [...new Set(points)];
+            };
+
             gsap.to(track, {
               x: () => -Math.max(0, track.scrollWidth - scene.clientWidth),
               ease: "none",
               scrollTrigger: {
-                trigger: scene,
-                start: "top top",
+                trigger: story,
+                start: "top 88px",
                 end: () => `+=${Math.max(1, track.scrollWidth - scene.clientWidth)}`,
                 scrub: 1,
-                pin: scene,
+                pin: story,
+                snap: {
+                  snapTo: (progress) => gsap.utils.snap(snapPoints(), progress),
+                  duration: { min: 0.12, max: 0.28 },
+                  ease: "power1.inOut",
+                },
                 invalidateOnRefresh: true,
                 anticipatePin: 1,
               },
@@ -109,11 +129,11 @@ export default function CinematicScroll() {
         document.querySelectorAll("#introduction .image-card, .movement-row .image-card, #places .image-card, #family .image-card").forEach((card) => {
           const image = card.querySelector("img");
           if (!image) return;
-          gsap.fromTo(image, { yPercent: 12, scale: 1.04 }, {
-            yPercent: -12,
-            scale: 1.12,
+          gsap.fromTo(image, { yPercent: 5, scale: 1.04 }, {
+            yPercent: -5,
+            scale: 1.08,
             ease: "none",
-            scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: 0.8 },
+            scrollTrigger: { trigger: card, start: "bottom bottom", end: "top top", scrub: 0.8 },
           });
         });
 
@@ -127,13 +147,41 @@ export default function CinematicScroll() {
 
         const closing = document.getElementById("closing");
         if (closing) {
+          const quote = closing.querySelector("blockquote");
           gsap.timeline({
             scrollTrigger: { trigger: closing, start: "top bottom", end: "bottom top", scrub: 1 },
           })
             .fromTo(closing.querySelector("h2"), { y: 80, opacity: 0.2 }, { y: 0, opacity: 1, ease: "none" }, 0)
-            .fromTo(closing.querySelector("blockquote"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, ease: "none" }, 0.15)
+            .fromTo(quote, { y: 40 }, { y: 0, ease: "none" }, 0.15)
             .fromTo(closing.querySelector(".closing-portrait img"), { yPercent: 10, scale: 1.03 }, { yPercent: -8, scale: 1.12, ease: "none" }, 0)
             .to(closing.querySelector("div[style*=opacity]"), { yPercent: -10, ease: "none" }, 0);
+
+          if (quote) {
+            gsap.fromTo(
+              quote,
+              { opacity: 0 },
+              {
+                opacity: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: quote,
+                  start: "top 105%",
+                  end: "top bottom",
+                  scrub: 1,
+                },
+              },
+            );
+            gsap.to(quote, {
+              opacity: 0,
+              ease: "none",
+              scrollTrigger: {
+                trigger: quote,
+                start: "bottom top",
+                end: "bottom -5%",
+                scrub: 1,
+              },
+            });
+          }
         }
       });
       return () => ctx.revert();
@@ -141,11 +189,15 @@ export default function CinematicScroll() {
 
     mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
-        document.querySelectorAll(".image-card").forEach((card) => {
-          gsap.to(card.querySelector("img"), {
-            yPercent: 8,
+        document.querySelectorAll("#places .image-card").forEach((card) => {
+          gsap.fromTo(card.querySelector("img"), {
+            yPercent: 3,
+            scale: 1.02,
+          }, {
+            yPercent: -3,
+            scale: 1.05,
             ease: "none",
-            scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: 0.5 },
+            scrollTrigger: { trigger: card, start: "bottom bottom", end: "top top", scrub: 0.5 },
           });
         });
       });

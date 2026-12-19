@@ -3,6 +3,7 @@ import Providers from "@/components/layout/Providers";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import ScrollProgress from "@/components/animations/ScrollProgress";
+import SmoothScroll from "@/components/animations/SmoothScroll";
 import { Manrope, Noto_Nastaliq_Urdu, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 
@@ -45,6 +46,7 @@ export default function RootLayout({ children }) {
       <body>
         <Providers>
           <ScrollProgress />
+          <SmoothScroll />
           <Header />
           <main>{children}</main>
           <Footer />

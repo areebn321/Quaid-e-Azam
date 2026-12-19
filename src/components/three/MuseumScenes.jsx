@@ -13,12 +13,13 @@ const sceneDetails = {
   loader: {
     title: "Jinnah Legacy emblem",
     description: "An antique-gold medallion in a quiet 3D environment.",
-    image: "/images/jinnah-1945.jpg",
+    image: "/images/jinnah-1945.png",
   },
   hero: {
     title: "A legacy in focus",
-    description: "A dimensional emblem and archival forms introduce the museum.",
-    image: "/images/jinnah-1945.jpg",
+    description:
+      "A dimensional emblem and archival forms introduce the museum.",
+    image: "/images/jinnah-1945.png",
   },
   biography: {
     title: "People in the story",
@@ -38,7 +39,7 @@ const sceneDetails = {
   gallery: {
     title: "Photographic exhibition",
     description: "Historical photographs arranged as floating framed exhibits.",
-    image: "/images/jinnah-1945.jpg",
+    image: "/images/jinnah-1945.png",
   },
   places: {
     title: "Photographs of historical places",
@@ -46,9 +47,9 @@ const sceneDetails = {
     image: "/images/mazar-e-quaid.webp",
   },
   legacy: {
-    title: "Build for Quaid. Build for Pakistan.",
+    title: "An Enduring Legacy",
     description: "A closing medallion and archival portrait.",
-    image: "/images/jinnah-1945.jpg",
+    image: "/images/jinnah-1945.png",
   },
 };
 
@@ -62,7 +63,10 @@ function supportsWebGL() {
     webglSupport = Boolean(context);
     context?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch (error) {
-    console.error("Unable to check WebGL support; using the static exhibit.", error);
+    console.error(
+      "Unable to check WebGL support; using the static exhibit.",
+      error,
+    );
     webglSupport = false;
   }
   return webglSupport;
@@ -70,7 +74,10 @@ function supportsWebGL() {
 
 function SceneFallback({ scene, detail, isStatic = false }) {
   return (
-    <div className={`museum-scene-fallback${isStatic ? " is-static" : ""}`} aria-hidden="true">
+    <div
+      className={`museum-scene-fallback${isStatic ? " is-static" : ""}`}
+      aria-hidden="true"
+    >
       <Image
         src={detail.image}
         alt=""
@@ -80,9 +87,17 @@ function SceneFallback({ scene, detail, isStatic = false }) {
       />
       <span className="museum-scene-fallback-wash" />
       <span className="museum-scene-fallback-mark">
-        {scene === "timeline"
-          ? "1876 — 1948"
-          : <Image src="/images/jinnah-portrait-medallion.png" alt="" width={148} height={148} className="museum-scene-avatar" />}
+        {scene === "timeline" ? (
+          "1876 — 1948"
+        ) : (
+          <Image
+            src="/images/jinnah-portrait-medallion.png"
+            alt=""
+            width={148}
+            height={148}
+            className="museum-scene-avatar"
+          />
+        )}
       </span>
     </div>
   );
@@ -106,24 +121,31 @@ class SceneErrorBoundary extends Component {
 }
 
 function SceneSlot({ scene, decorative = false, onProgress }) {
-  const [inView, setInView] = useState(() => typeof IntersectionObserver === "undefined");
+  const [inView, setInView] = useState(
+    () => typeof IntersectionObserver === "undefined",
+  );
   const [webglAvailable, setWebglAvailable] = useState(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
   const frameRef = useRef(null);
   const detail = sceneDetails[scene];
+  const markSceneReady = useCallback(() => setSceneReady(true), []);
 
   useEffect(() => {
     const node = frameRef.current;
     if (!node) return undefined;
-    const observer = typeof IntersectionObserver !== "undefined"
-      ? new IntersectionObserver(
-          ([entry]) => setInView(entry.isIntersecting),
-          { rootMargin: "450px 0px", threshold: 0 },
-        )
-      : null;
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => setInView(entry.isIntersecting),
+            { rootMargin: "450px 0px", threshold: 0 },
+          )
+        : null;
     observer?.observe(node);
 
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motionPreference = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
     const updateMotion = () => setReducedMotion(motionPreference.matches);
     updateMotion();
     motionPreference.addEventListener?.("change", updateMotion);
@@ -139,27 +161,36 @@ function SceneSlot({ scene, decorative = false, onProgress }) {
   if (!detail) return null;
 
   const useStatic = webglAvailable === false || reducedMotion;
-  const fallback = <SceneFallback scene={scene} detail={detail} isStatic={useStatic} />;
+  const fallback = (
+    <SceneFallback scene={scene} detail={detail} isStatic={useStatic} />
+  );
 
   return (
     <figure
       ref={frameRef}
-      className={`museum-scene museum-scene-${scene}${decorative ? " is-decorative" : ""}${webglAvailable && !reducedMotion && inView ? " has-webgl" : ""}`}
+      className={`museum-scene museum-scene-${scene}${decorative ? " is-decorative" : ""}${webglAvailable && !reducedMotion && inView && sceneReady ? " has-webgl" : ""}`}
       aria-label={detail.title}
       aria-hidden={decorative || undefined}
     >
       {fallback}
       {webglAvailable && !reducedMotion && inView && (
-        <SceneErrorBoundary fallback={<SceneFallback scene={scene} detail={detail} isStatic />}>
+        <SceneErrorBoundary
+          fallback={<SceneFallback scene={scene} detail={detail} isStatic />}
+        >
           <MuseumSceneCanvas
             scene={scene}
             active={inView}
             reducedMotion={reducedMotion}
             onProgress={onProgress}
+            onReady={markSceneReady}
           />
         </SceneErrorBoundary>
       )}
-      {!decorative && <figcaption className="museum-scene-caption">{detail.description}</figcaption>}
+      {!decorative && (
+        <figcaption className="museum-scene-caption">
+          {detail.description}
+        </figcaption>
+      )}
     </figure>
   );
 }
@@ -193,12 +224,21 @@ export function TimelineScene3D() {
   const activeEvent = timeline[activeIndex];
 
   return (
-    <div id="timeline-3d-stage" className="timeline-3d-stage" role="region" aria-label="Scroll-controlled three-dimensional timeline">
+    <div
+      id="timeline-3d-stage"
+      className="timeline-3d-stage"
+      role="region"
+      aria-label="Scroll-controlled three-dimensional timeline"
+    >
       <SceneSlot scene="timeline" onProgress={updateProgress} />
       <div className="timeline-3d-overlay">
-        <span className="timeline-3d-kicker">1876 — 1948 · SCROLL TO TRAVEL</span>
+        <span className="timeline-3d-kicker">
+          1876 — 1948 · SCROLL TO TRAVEL
+        </span>
         <time className="timeline-3d-date">{activeEvent.date}</time>
-        <h3 className="serif timeline-3d-title" aria-live="polite">{activeEvent.title}</h3>
+        <h3 className="serif timeline-3d-title" aria-live="polite">
+          {activeEvent.title}
+        </h3>
         <p className="timeline-3d-description">{activeEvent.description}</p>
         <div className="timeline-3d-progress" aria-hidden="true">
           <span ref={progressRef} />

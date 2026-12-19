@@ -26,7 +26,7 @@ export default function Footer() {
           </div>
         </div>
         <div style={{marginTop:48,paddingTop:24,borderTop:"1px solid var(--line)",display:"flex",flexWrap:"wrap",justifyContent:"space-between",alignItems:"center",gap:"20px",color:"var(--muted)",fontSize:13}}>
-          <span>Educational digital archive · <a href="#competition" onClick={(e)=>{e.preventDefault();navigate("competition")}} className="source-link">Build for Quaid</a></span>
+          <span>Educational digital archive</span>
           <button className="focus-ring" onClick={()=>navigate("home")} aria-label="Back to top" style={{width:42,height:42,border:"1px solid var(--line)",borderRadius:"50%",display:"grid",placeItems:"center",color:"var(--ink)",background:"var(--surface)"}}><ArrowUp size={17}/></button>
         </div>
       </div>

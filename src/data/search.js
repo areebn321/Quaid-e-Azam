@@ -9,5 +9,4 @@ export const searchIndex = [
   { title:"Historical Documents", description:"Official correspondence and publicly accessible archives.", category:"Archives", href:"#archives" },
   { title:"Fatima Jinnah", description:"Sister of Muhammad Ali Jinnah and political activist.", category:"People", href:"#family" },
   { title:"Mazar-e-Quaid", description:"National mausoleum and memorial in Karachi.", category:"Places", href:"#places" },
-  { title:"Build for Quaid", description:"Competition dates, organizer, judging criteria, and prizes.", category:"Competition", href:"#competition" },
 ];

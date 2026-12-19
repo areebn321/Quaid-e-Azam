@@ -11,7 +11,7 @@ const links = [
   ["Home","home"],["Introduction","introduction"],["Biography","biography"],["Timeline","timeline"],
   ["Movement","movement"],["Speeches","speeches"],["Quotes","quotes"],["Vision","vision"],
   ["Gallery","gallery"],["Historical Places","places"],["Documents","archives"],["Family & Associates","family"],
-  ["Legacy","legacy"],["Competition","competition"],["Sources","sources"],
+  ["Legacy","legacy"],["Sources","sources"],
 ];
 
 export default function Header() {

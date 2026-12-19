@@ -61,29 +61,40 @@ export default function IntroLoader() {
       window.clearTimeout(failSafeTimer);
       markIntroSeen();
       setExiting(true);
-      exitTimer = window.setTimeout(() => {
-        if (!active) return;
-        document.documentElement.dataset.jinnahIntro = "seen";
-        setVisible(false);
-        document.body.style.overflow = previousOverflow;
-        if (siteShell) siteShell.inert = false;
-      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 80 : 650);
+      exitTimer = window.setTimeout(
+        () => {
+          if (!active) return;
+          document.documentElement.dataset.jinnahIntro = "seen";
+          setVisible(false);
+          document.body.style.overflow = previousOverflow;
+          if (siteShell) siteShell.inert = false;
+        },
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? 80
+          : 650,
+      );
     };
     skipRef.current = finish;
 
     const preparePage = async () => {
-      const heroImage = document.querySelector("#home img[fetchpriority='high']");
+      const heroImage = document.querySelector(
+        "#home img[fetchpriority='high']",
+      );
       if (heroImage && !heroImage.complete) {
         await Promise.race([
           heroImage.decode().catch(() => undefined),
           new Promise((resolve) => window.setTimeout(resolve, 1200)),
         ]);
       }
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
       if (!active) return;
       skipButtonRef.current?.focus({ preventScroll: true });
 
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
       const duration = reducedMotion ? 500 : MINIMUM_DURATION;
       let startTime;
       let lastMessage = -1;
@@ -92,10 +103,18 @@ export default function IntroLoader() {
         if (startTime === undefined) startTime = time;
         const elapsed = time - startTime;
         const amount = Math.min(100, Math.round((elapsed / duration) * 100));
-        if (progressRef.current) progressRef.current.style.transform = `scaleX(${amount / 100})`;
-        if (percentRef.current) percentRef.current.textContent = `${String(amount).padStart(3, "0")}%`;
-        progressRef.current?.parentElement?.setAttribute("aria-valuenow", String(amount));
-        const nextMessage = Math.min(messages.length - 1, Math.floor((amount / 100) * messages.length));
+        if (progressRef.current)
+          progressRef.current.style.transform = `scaleX(${amount / 100})`;
+        if (percentRef.current)
+          percentRef.current.textContent = `${String(amount).padStart(3, "0")}%`;
+        progressRef.current?.parentElement?.setAttribute(
+          "aria-valuenow",
+          String(amount),
+        );
+        const nextMessage = Math.min(
+          messages.length - 1,
+          Math.floor((amount / 100) * messages.length),
+        );
         if (nextMessage !== lastMessage) {
           lastMessage = nextMessage;
           setMessage(nextMessage);
@@ -141,7 +160,14 @@ export default function IntroLoader() {
     >
       <LoaderScene3D />
       <div className="intro-atmosphere" aria-hidden="true" />
-      <button ref={skipButtonRef} className="intro-skip" type="button" onClick={skip}>Skip Intro</button>
+      <button
+        ref={skipButtonRef}
+        className="intro-skip"
+        type="button"
+        onClick={skip}
+      >
+        Skip Intro
+      </button>
       <div className="intro-composition">
         <div className="intro-brand">
           <Image
@@ -158,7 +184,7 @@ export default function IntroLoader() {
         </div>
         <div className="intro-portrait">
           <Image
-            src="/images/jinnah-1945.jpg"
+            src="/images/jinnah-1945.png"
             alt="Historical portrait of Quaid-e-Azam Muhammad Ali Jinnah"
             fill
             priority
@@ -168,7 +194,14 @@ export default function IntroLoader() {
           <span className="intro-portrait-caption">QUAID-E-AZAM · 1945</span>
         </div>
         <p className="intro-message">Preserving the story of a nation.</p>
-        <p key={message} id="intro-status" className="intro-status" aria-live="polite">{messages[message]}</p>
+        <p
+          key={message}
+          id="intro-status"
+          className="intro-status"
+          aria-live="polite"
+        >
+          {messages[message]}
+        </p>
         <div
           className="intro-progress"
           role="progressbar"
@@ -179,8 +212,12 @@ export default function IntroLoader() {
         >
           <span ref={progressRef} />
         </div>
-        <span ref={percentRef} className="intro-percent" aria-hidden="true">000%</span>
-        <p className="intro-values">UNITY <i /> FAITH <i /> DISCIPLINE</p>
+        <span ref={percentRef} className="intro-percent" aria-hidden="true">
+          000%
+        </span>
+        <p className="intro-values">
+          UNITY <i /> FAITH <i /> DISCIPLINE
+        </p>
       </div>
     </div>
   );
