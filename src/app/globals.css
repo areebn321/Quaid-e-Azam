@@ -742,19 +742,102 @@ button:not(:disabled):active {
 }
 
 @media (max-width: 760px) {
+  .lightbox-dialog {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    padding: max(68px, calc(env(safe-area-inset-top) + 56px)) 12px
+      max(18px, env(safe-area-inset-bottom)) !important;
+    overflow: hidden;
+  }
+  .lightbox-content {
+    width: 100% !important;
+    max-height: calc(100dvh - 104px) !important;
+    margin: 0 !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .lightbox-content::-webkit-scrollbar {
+    display: none;
+  }
+  .lightbox-image {
+    height: min(48svh, 420px) !important;
+    min-height: 220px;
+  }
+  .lightbox-information {
+    padding: 16px !important;
+  }
+  .lightbox-information h3 {
+    font-size: clamp(28px, 8vw, 36px) !important;
+    overflow-wrap: anywhere;
+  }
+  .lightbox-information a {
+    display: inline-block;
+    margin: 12px 0 0 !important;
+  }
+  .lightbox-control {
+    position: fixed !important;
+    z-index: 2;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+  .lightbox-previous {
+    left: max(10px, env(safe-area-inset-left));
+  }
+  .lightbox-next {
+    right: max(10px, env(safe-area-inset-right));
+  }
+  .lightbox-close {
+    position: fixed !important;
+    top: max(12px, env(safe-area-inset-top)) !important;
+    right: max(12px, env(safe-area-inset-right)) !important;
+    width: 48px;
+    height: 48px;
+  }
+
+  .timeline-category-list {
+    flex-wrap: wrap;
+    overflow-x: visible !important;
+  }
+  .timeline-category-list .filter-button {
+    flex: 0 0 auto;
+  }
+  .timeline-grid {
+    gap: 28px !important;
+  }
+  .timeline-year-list {
+    width: 100%;
+  }
+  .timeline-grid article {
+    min-height: 0 !important;
+  }
+
   .hero-cinematic {
-    min-height: 92svh;
+    min-height: max(620px, 92svh);
     align-items: end;
   }
   .hero-copy {
-    padding-top: 130px;
-    padding-bottom: 106px;
+    padding-top: 96px;
+    padding-bottom: 92px;
   }
   .hero-title {
-    font-size: clamp(66px, 17vw, 100px);
+    font-size: clamp(58px, 16vw, 84px);
+    line-height: 0.82;
   }
   .hero-subtitle {
     max-width: 330px;
+    margin: 24px 0 14px !important;
+  }
+  .hero-actions {
+    width: 100%;
+    max-width: 340px;
+  }
+  .hero-action {
+    justify-content: center;
+    text-align: center;
   }
   .hero-portrait {
     right: -14%;
@@ -1159,6 +1242,72 @@ html[data-jinnah-intro="seen"] #jinnah-intro {
 }
 
 @media (max-width: 480px) {
+  .quote-filter-tabs {
+    display: flex !important;
+    flex-wrap: wrap;
+    overflow: visible !important;
+    gap: 8px;
+  }
+  .quote-filter-tabs .filter-button {
+    flex: 0 0 auto;
+    width: auto;
+    padding-inline: 12px;
+  }
+  .gallery-filter-tabs {
+    flex-wrap: wrap;
+    overflow: visible !important;
+  }
+  .gallery-filter-tabs .filter-button {
+    flex: 0 0 auto;
+    width: auto;
+    padding-inline: 12px;
+  }
+
+  .hero-cinematic {
+    min-height: max(600px, 100svh);
+  }
+  .hero-copy {
+    padding-top: 82px;
+    padding-bottom: 84px;
+  }
+  .hero-copy .eyebrow {
+    max-width: 260px;
+    margin-bottom: 18px !important;
+  }
+  .hero-title {
+    font-size: clamp(52px, 16.5vw, 72px);
+  }
+  .hero-subtitle {
+    font-size: 21px;
+  }
+  .hero-copy > div:nth-of-type(3) p {
+    max-width: 300px;
+    font-size: 14px;
+  }
+  .hero-actions {
+    max-width: 100%;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hero-action {
+    width: 100%;
+    min-height: 54px;
+  }
+  .hero-portrait {
+    right: -24%;
+    top: 8%;
+    width: 88%;
+    height: 48%;
+    opacity: 0.58;
+  }
+  .hero-caption {
+    right: 16px;
+    bottom: 12px;
+  }
+  .hero-cinematic > a[href="#introduction"] {
+    bottom: 16px;
+  }
+
   header .container-wide {
     gap: 8px !important;
   }

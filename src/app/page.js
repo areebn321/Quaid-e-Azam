@@ -264,11 +264,15 @@ export default function Home() {
       if (event.key === "ArrowLeft")
         setLightbox((lightbox - 1 + galleryItems.length) % galleryItems.length);
     };
+    const rootOverflow = document.documentElement.style.overflow;
+    const bodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.documentElement.style.overflow = rootOverflow;
+      document.body.style.overflow = bodyOverflow;
     };
   }, [lightbox, galleryItems.length]);
 
@@ -338,6 +342,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={0.28}>
             <div
+              className="hero-actions"
               style={{
                 display: "flex",
                 gap: 12,
@@ -346,6 +351,7 @@ export default function Home() {
               }}
             >
               <a
+                className="hero-action hero-action-primary"
                 href="#biography"
                 onClick={(event) => navigateToSection(event, "biography")}
                 style={{
@@ -362,6 +368,7 @@ export default function Home() {
                 Explore His Legacy <ArrowRight size={17} />
               </a>
               <a
+                className="hero-action hero-action-secondary"
                 href="#timeline"
                 onClick={(event) => navigateToSection(event, "timeline")}
                 style={{
@@ -559,6 +566,7 @@ export default function Home() {
               </h3>
             </div>
             <div
+              className="timeline-category-list"
               style={{
                 display: "flex",
                 gap: 8,
@@ -947,6 +955,7 @@ export default function Home() {
             <h2 className="serif section-title">Inspirational Quotations</h2>
           </Reveal>
           <div
+            className="quote-filter-tabs"
             style={{
               display: "flex",
               gap: 8,
@@ -1127,6 +1136,7 @@ export default function Home() {
                 </p>
               </Reveal>
               <div
+                className="gallery-filter-tabs"
                 style={{
                   display: "flex",
                   gap: 8,
@@ -1638,6 +1648,7 @@ export default function Home() {
 
       {lightbox !== null && (
         <div
+          className="lightbox-dialog"
           role="dialog"
           aria-modal="true"
           aria-label="Gallery lightbox"
@@ -1656,7 +1667,7 @@ export default function Home() {
           }}
         >
           <button
-            className="lightbox-control"
+            className="lightbox-control lightbox-previous"
             onClick={() =>
               setLightbox(
                 (lightbox - 1 + galleryItems.length) % galleryItems.length,
@@ -1667,6 +1678,7 @@ export default function Home() {
             <ChevronLeft size={28} />
           </button>
           <div
+            className="lightbox-content"
             style={{
               width: "min(960px,100%)",
               margin: "0 auto",
@@ -1681,7 +1693,10 @@ export default function Home() {
             >
               <X size={28} />
             </button>
-            <div style={{ position: "relative", height: "min(62vh,620px)" }}>
+            <div
+              className="lightbox-image"
+              style={{ position: "relative", height: "min(62vh,620px)" }}
+            >
               <Image
                 src={galleryItems[lightbox].image}
                 alt={galleryItems[lightbox].title}
@@ -1691,6 +1706,7 @@ export default function Home() {
               />
             </div>
             <div
+              className="lightbox-information"
               style={{
                 background: "var(--surface)",
                 color: "var(--ink)",
@@ -1718,7 +1734,7 @@ export default function Home() {
             </div>
           </div>
           <button
-            className="lightbox-control"
+            className="lightbox-control lightbox-next"
             onClick={() => setLightbox((lightbox + 1) % galleryItems.length)}
             aria-label="Next image"
           >
