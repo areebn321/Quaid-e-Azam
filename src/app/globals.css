@@ -232,6 +232,79 @@ button:not(:disabled):active {
     box-shadow 0.35s ease;
 }
 @media (hover: hover) and (pointer: fine) {
+  html,
+  body,
+  body * {
+    cursor: none !important;
+  }
+
+  .custom-cursor,
+  .custom-cursor-dot {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .custom-cursor {
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    background: rgba(161, 84, 55, 0.04);
+    transition:
+      width 180ms ease,
+      height 180ms ease,
+      margin 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      opacity 180ms ease;
+  }
+  .custom-cursor-dot {
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    border-radius: 50%;
+    background: var(--gold-light);
+    box-shadow: 0 0 12px rgba(200, 140, 91, 0.65);
+  }
+  .custom-cursor.is-visible,
+  .custom-cursor-dot.is-visible {
+    opacity: 1;
+  }
+  .custom-cursor.is-interactive {
+    width: 54px;
+    height: 54px;
+    margin: -27px 0 0 -27px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .custom-cursor.is-interactive::before,
+  .custom-cursor.is-interactive::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+  }
+  .custom-cursor.is-interactive::before {
+    border: 1px solid var(--gold-light);
+    transform: rotate(45deg);
+  }
+  .custom-cursor.is-interactive::after {
+    inset: 17px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    background: rgba(200, 140, 91, 0.18);
+    box-shadow: 0 0 16px rgba(200, 140, 91, 0.35);
+  }
+  .custom-cursor.is-pressed {
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+  }
+
   button:not(:disabled):not(.header-brand):not(.gallery-card):hover {
     transform: translateY(-2px);
     border-color: var(--gold);
@@ -583,6 +656,9 @@ button:not(:disabled):active {
 }
 #timeline {
   padding-bottom: max(10svh, 192px);
+}
+.section-title {
+  padding-bottom: 6px;
 }
 .timeline-3d-heading .section-title {
   margin-bottom: 0;
