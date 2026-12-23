@@ -1,202 +1,72 @@
 # Jinnah Legacy
 
-An immersive digital historical archive exploring the life, leadership, speeches, principles, and enduring legacy of Quaid-e-Azam Muhammad Ali Jinnah.
+An editorial digital historical museum exploring the life, leadership, speeches, principles, and enduring legacy of Quaid-e-Azam Muhammad Ali Jinnah.
 
-Built with Next.js, React, and Three.js, the experience combines curated historical content with interactive timelines, 3D museum scenes, archival imagery, smooth navigation, and a responsive editorial design.
-
-## Highlights
-
-- Immersive introduction and cinematic presentation
-- English and Urdu language support
-- Interactive biography and historical timeline
-- Pakistan Movement overview and historical context
-- Curated speeches, quotations, and source links
-- Three-dimensional museum-inspired scenes
-- Historical photograph and place gallery with lightbox
-- Historical places, associates, and archive references
-- Search with keyboard shortcut (`Ctrl/Cmd + K`)
-- Light and dark themes
-- Smooth scrolling and reveal animations
-- Responsive navigation and mobile menu
-- Scroll progress and share/copy interactions
-- SEO metadata, sitemap, and robots configuration
+The site pairs a concise homepage and self-paced guided journey with dedicated biography, timeline, movement, speech, quotation, gallery, people, places, document, and source destinations. The previous long-form archive is preserved at `/archive` with its section anchors.
 
 ## Technology
 
-| Technology | Purpose |
-| --- | --- |
-| [Next.js 16](https://nextjs.org/) | Application framework and App Router |
-| [React 19](https://react.dev/) | User interface |
-| [Three.js](https://threejs.org/) | 3D rendering |
-| [React Three Fiber](https://r3f.docs.pmnd.rs/) | React integration for Three.js |
-| [React Three Drei](https://github.com/pmndrs/drei) | Reusable Three.js helpers |
-| [Framer Motion](https://motion.dev/) | Interface motion |
-| [GSAP](https://gsap.com/) | Animation timelines |
-| [Lenis](https://lenis.darkroom.engineering/) | Smooth scrolling |
-| [next-themes](https://github.com/pacocoursey/next-themes) | Theme persistence |
-| [Lucide React](https://lucide.dev/) | Interface icons |
-| [Tailwind CSS](https://tailwindcss.com/) | Styling support and Turbopack integration |
+- Next.js 16 App Router and React 19
+- Historical timeline, gallery, and archive data in `src/data/`
+- Static archival imagery and accessible event exploration; decorative WebGL scenes were removed
+- Playwright, axe-core, and Lighthouse for local browser and accessibility checks
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js 20 or newer
-- npm, pnpm, Yarn, or Bun
-
-### Installation
+## Getting started
 
 ```bash
-git clone https://github.com/areebn321/Quaid-e-Azam.git
-cd Quaid-e-Azam
 npm install
-```
-
-### Development
-
-```bash
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-The development server supports hot reloading. Changes under `src/` are reflected immediately.
+## Routes
 
-### Production
+- `/` — curated discovery homepage
+- `/journey` — six self-paced chapters, with chapter links and progress
+- `/biography` — biographical overview
+- `/timeline` — accessible chronology with year selection and deep links
+- `/movement` — political milestones and context
+- `/speeches` — speech records with excerpt/summary labels
+- `/quotations` — preserved quotation records and citations
+- `/gallery` — contextual photographs and accessible lightbox
+- `/people` — family and associates
+- `/places` — Wazir Mansion and Mazar-e-Quaid records
+- `/documents` and `/sources` — institutions and research notes
+- `/archive` — preserved full-length archive and legacy section anchors
 
-```bash
-npm run build
-npm start
-```
+## Commands
 
-The production build is generated in `.next/`.
-
-## Available Scripts
-
-| Command | Description |
+| Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the Next.js development server |
-| `npm run build` | Create an optimized production build |
-| `npm start` | Serve the production build |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create the production build |
+| `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
-| `npm install` | Install dependencies and run `patch-package` |
+| `npm run test:e2e` | Run Playwright browser and axe checks against a production build |
+| `npm run audit:lighthouse -- http://127.0.0.1:3100 --view` | Run Lighthouse against the local production server |
+| `npx playwright install chromium` | Install Playwright's Chromium browser |
 
-## Environment Variables
+Playwright starts the production server on port 3100. Its tests cover the five requested viewport sizes, core routes, search queries, timeline selection and history, gallery keyboard behavior, reduced motion, quiz feedback, legacy hash redirects, and automated WCAG checks. Screenshots are written to `artifacts/screenshots/`.
 
-Create a `.env.local` file when the published URL differs from `http://localhost:3000`:
+## Content and source notes
+
+Timeline records live in `src/data/timeline.js`; gallery records and rights notes live in `src/data/gallery.js`; journey, speech, and quotation records live in `src/data/journey.js`; `src/data/search.js` builds the item-level search index from those records.
+
+Quotation records retain the citations from the previous archive and are labeled as not independently reverified. Check quotations, historical claims, image provenance, and reuse rights against their original institutional records before publication or redistribution. The site currently presents English content; no global Urdu/RTL switch is provided until verified translations and complete interface strings are available.
+
+## Engagement events
+
+`src/lib/analytics.js` exposes allowlisted `jinnah:analytics` browser events for journey, timeline, search, gallery, speech, source, and quiz actions. It does not transmit data or activate a third-party provider. An approved provider can subscribe to this event and map the allowlisted properties; search text and personal information are not included. Configure and review any provider separately before enabling network collection.
+
+## Environment
+
+Set `NEXT_PUBLIC_SITE_URL` to the public deployment origin for metadata, canonical URLs, sitemap, and robots output:
 
 ```env
 NEXT_PUBLIC_SITE_URL=https://your-domain.example
 ```
 
-This value is used as the metadata base URL and for sitemap and robots output.
-
-## Project Structure
-
-```text
-src/
-  app/
-    layout.js       # Root layout, fonts, metadata, providers
-    page.js         # Main historical archive experience
-    robots.js       # Robots.txt configuration
-    sitemap.js      # Sitemap configuration
-  components/
-    animations/     # Reveal, smooth scroll, progress, and cinematic effects
-    layout/         # Header, footer, search, language, theme, and providers
-    three/          # Three.js scenes and canvas components
-    ui/             # Shared UI components
-  data/
-    gallery.js      # Gallery records and source/licensing metadata
-    search.js       # Search index
-    timeline.js     # Historical timeline data
-public/
-  images/           # Portraits, photographs, memorials, and archive assets
-  favicon-jinnah.png
-```
-
-## Content and Navigation
-
-The primary experience is rendered from `src/app/page.js`. Navigation uses section anchors rather than separate application routes:
-
-- `#home`
-- `#introduction`
-- `#biography`
-- `#timeline`
-- `#movement`
-- `#speeches`
-- `#quotes`
-- `#vision`
-- `#gallery`
-- `#places`
-- `#archives`
-- `#family`
-- `#legacy`
-- `#sources`
-
-Content collections are separated into reusable data modules:
-
-- `src/data/timeline.js` for chronological events
-- `src/data/gallery.js` for gallery items and source details
-- `src/data/search.js` for in-page search entries
-
-When updating historical content, include clear dates and link to a reliable public or institutional source where possible.
-
-## Assets and Attribution
-
-Historical and modern photographs are stored in `public/images/`. Gallery records contain source URLs and available licensing notes. Image reuse rights should be verified against the original source before redistribution or commercial use.
-
-Not all historical image licenses have the same terms. Do not assume that an image is public domain solely because it appears in this repository.
-
-## Accessibility and Interaction
-
-The interface includes:
-
-- Semantic page structure and accessible navigation labels
-- Keyboard support for search and menus
-- Visible focus styles
-- Reduced-motion-aware animation layers
-- Responsive layouts for desktop and mobile
-- Image alternative text and lightbox controls
-
-For further improvements, test with keyboard-only navigation, a screen reader, and browser zoom at 200% or higher.
-
 ## Deployment
 
-### Vercel
-
-The project can be deployed directly to Vercel:
-
-1. Import the GitHub repository into Vercel.
-2. Add `NEXT_PUBLIC_SITE_URL` if a custom domain is used.
-3. Use the standard Next.js build settings.
-4. Deploy the project.
-
-### Other Platforms
-
-For a Node-compatible host:
-
-```bash
-npm run build
-npm start
-```
-
-Configure the host to preserve `NEXT_PUBLIC_SITE_URL` at build time and serve Node.js traffic to the Next.js process.
-
-## Contributing
-
-Contributions are welcome. Before submitting a change:
-
-1. Create a focused branch.
-2. Preserve existing section IDs and search anchors.
-3. Keep historical claims dated and sourced.
-4. Verify that mobile and desktop layouts remain usable.
-5. Run lint and production build checks.
-
-```bash
-npm run lint
-npm run build
-```
-
-## Repository
-
-- GitHub: [areebn321/Quaid-e-Azam](https://github.com/areebn321/Quaid-e-Azam)
+Build and serve with `npm run build` and `npm run start`. This implementation does not deploy or push changes.
