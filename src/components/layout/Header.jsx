@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Menu, Search, X } from "lucide-react";
+import { archiveLinks } from "@/data/collections";
 import ThemeToggle from "./ThemeToggle";
 import SearchOverlay from "./SearchOverlay";
 
@@ -30,7 +31,7 @@ export default function Header() {
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
         setMenu(false);
-        menuTrigger?.focus();
+        menuTrigger?.focus({ preventScroll: true });
       }
       if (event.key !== "Tab") return;
       const focusable = [...document.querySelectorAll("[data-nav-dialog] a, [data-nav-dialog] button")];
@@ -49,7 +50,7 @@ export default function Header() {
     return () => {
       document.body.style.overflow = oldOverflow;
       window.removeEventListener("keydown", onKeyDown);
-      menuTrigger?.focus();
+      menuTrigger?.focus({ preventScroll: true });
     };
   }, [menu]);
 
@@ -86,6 +87,9 @@ export default function Header() {
               <button ref={closeButton} className="icon-button" type="button" onClick={() => setMenu(false)} aria-label="Close navigation menu"><X /></button>
             </div>
             {links.map(([label, href], index) => <Link key={href} href={href} onClick={() => setMenu(false)}><span>{String(index + 1).padStart(2, "0")}</span>{label}</Link>)}
+            <div className="nav-collections">
+              {archiveLinks.map(([label, href]) => <Link key={href} href={href} onClick={() => setMenu(false)}>{label}</Link>)}
+            </div>
             <button className="nav-dialog-search" type="button" onClick={() => { setMenu(false); setSearch(true); }}><Search size={17} /> Search the archive</button>
           </nav>
         </div>

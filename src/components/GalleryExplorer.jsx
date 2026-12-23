@@ -17,10 +17,10 @@ export default function GalleryExplorer() {
   const activeIndex = active === null ? -1 : items.findIndex((item) => item.id === active);
   const current = activeIndex < 0 ? null : items[activeIndex];
   const openPhoto = useCallback((itemId) => {
+    if (itemId === active) return;
     setActive(itemId);
-    trackEngagement("gallery_open", { recordId: itemId });
-    window.history.pushState({}, "", `/gallery#photo-${itemId}`);
-  }, []);
+    window.history.pushState({ collection: category }, "", `/gallery#photo-${itemId}`);
+  }, [active, category]);
   const closePhoto = useCallback(() => {
     setActive(null);
     if (window.location.hash.startsWith("#photo-")) window.history.replaceState({}, "", "/gallery");
@@ -28,16 +28,20 @@ export default function GalleryExplorer() {
 
   useEffect(() => {
     if (!current) return undefined;
-    previousFocus.current = document.activeElement;
+    trackEngagement("gallery_open", { recordId: current.id });
+    previousFocus.current = document.activeElement === document.body
+      ? document.getElementById(`photo-${current.id}`)?.querySelector("button")
+      : document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
+    closeRef.current?.closest("[data-gallery-dialog]")?.scrollTo(0, 0);
+    closeRef.current?.focus({ preventScroll: true });
     const onKeyDown = (event) => {
       if (event.key === "Escape") closePhoto();
       if (event.key === "ArrowRight") openPhoto(items[(activeIndex + 1) % items.length].id);
       if (event.key === "ArrowLeft") openPhoto(items[(activeIndex - 1 + items.length) % items.length].id);
       if (event.key === "Tab") {
-        const focusable = [...document.querySelectorAll("[data-gallery-dialog] button, [data-gallery-dialog] a")];
+        const focusable = [...document.querySelectorAll("[data-gallery-dialog] button:not([hidden]), [data-gallery-dialog] a")];
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -48,7 +52,7 @@ export default function GalleryExplorer() {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
-      previousFocus.current?.focus?.();
+      previousFocus.current?.focus?.({ preventScroll: true });
     };
   }, [activeIndex, closePhoto, current, items, openPhoto]);
 
@@ -58,8 +62,8 @@ export default function GalleryExplorer() {
       const record = match && gallery.find((item) => item.id === match[1]);
       setActive(record?.id || null);
       if (record) {
-        trackEngagement("gallery_open", { recordId: record.id });
-        requestAnimationFrame(() => document.getElementById(`photo-${record.id}`)?.scrollIntoView({ block: "center" }));
+        const filter = window.history.state?.collection;
+        setCategory(filter === record.category ? filter : "All records");
       }
     };
     syncFromHash();
@@ -73,7 +77,7 @@ export default function GalleryExplorer() {
 
   return <>
     <div className="gallery-filters" aria-label="Filter photographs">{categories.map((item) => <button type="button" key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
-    <div className="gallery-record-grid">{items.map((item) => <article className="gallery-record" id={`photo-${item.id}`} key={item.id}><button type="button" className="gallery-record-image" onClick={() => openPhoto(item.id)} aria-label={`View record: ${item.title}`}><Image src={item.image} alt={item.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw" /><span>View record</span></button><div className="gallery-record-copy"><p className="eyebrow">{item.category} · {item.date}</p><h2 className="serif">{item.title}</h2><p>{item.description}</p><dl><div><dt>Photographer</dt><dd>{item.photographer}</dd></div><div><dt>Rights</dt><dd>{item.license}</dd></div></dl><TrackedExternalLink href={item.source} recordId={item.id}>Source record <ExternalLink size={14} /></TrackedExternalLink></div></article>)}</div>
-    {current && <div className="gallery-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closePhoto(); }}><section className="gallery-modal" data-gallery-dialog role="dialog" aria-modal="true" aria-labelledby="gallery-modal-title"><button ref={closeRef} className="gallery-modal-close" type="button" onClick={closePhoto} aria-label="Close photograph"><X /></button><button className="gallery-modal-prev" type="button" aria-label="Previous photograph" onClick={() => openPhoto(items[(activeIndex - 1 + items.length) % items.length].id)}><ChevronLeft /></button><figure><div className="gallery-modal-image"><Image src={current.image} alt={current.title} fill sizes="90vw" style={{ objectFit: "contain" }} /></div><figcaption><p className="eyebrow">{current.date} · {current.category}</p><h2 id="gallery-modal-title" className="serif">{current.title}</h2><p>{current.description}</p><p className="gallery-modal-attribution">{current.photographer} · {current.license}</p><TrackedExternalLink href={current.source} recordId={current.id}>Open source record <ExternalLink size={14} /></TrackedExternalLink></figcaption></figure><button className="gallery-modal-next" type="button" aria-label="Next photograph" onClick={() => openPhoto(items[(activeIndex + 1) % items.length].id)}><ChevronRight /></button></section></div>}
+    <div className="gallery-record-grid">{items.map((item) => <article className="gallery-record" id={`photo-${item.id}`} key={item.id}><button type="button" className="gallery-record-image" style={{ aspectRatio: item.imageAspectRatio }} onClick={() => openPhoto(item.id)} aria-label={`View record: ${item.title}`}><Image src={item.image} alt={item.alt} fill sizes="(max-width: 760px) 100vw, (max-width: 1000px) 50vw, 580px" style={{ objectFit: item.imageFit, objectPosition: item.imagePosition }} /><span>View record</span></button><div className="gallery-record-copy"><p className="eyebrow">{item.category} · {item.date}</p><h2 className="serif">{item.title}</h2><p>{item.description}</p><p className="gallery-caption">{item.imageCaption}</p><dl><div><dt>Photographer</dt><dd>{item.photographer}</dd></div><div><dt>Rights</dt><dd>{item.licenseUrl ? <a href={item.licenseUrl} target="_blank" rel="noreferrer">{item.license}</a> : item.license}</dd></div></dl><TrackedExternalLink href={item.source} recordId={item.id}>{item.sourceLabel} <ExternalLink size={14} /></TrackedExternalLink></div></article>)}</div>
+    {current && <div className="gallery-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closePhoto(); }}><section className="gallery-modal" data-gallery-dialog role="dialog" aria-modal="true" aria-labelledby="gallery-modal-title"><button ref={closeRef} className="gallery-modal-close" type="button" onClick={closePhoto} aria-label="Close photograph"><X /></button><button hidden={items.length === 1} className="gallery-modal-prev" type="button" aria-label="Previous photograph" onClick={() => openPhoto(items[(activeIndex - 1 + items.length) % items.length].id)}><ChevronLeft /></button><figure><div className="gallery-modal-image"><Image src={current.image} alt={current.alt} fill sizes="90vw" style={{ objectFit: "contain" }} /></div><figcaption><p className="eyebrow">{current.date} · {current.category}</p><h2 id="gallery-modal-title" className="serif">{current.title}</h2><p>{current.description}</p><p>{current.imageCaption}</p><p className="gallery-modal-attribution">{current.photographer} · {current.licenseUrl ? <a href={current.licenseUrl} target="_blank" rel="noreferrer">{current.license}</a> : current.license}</p><TrackedExternalLink href={current.source} recordId={current.id}>Open source record <ExternalLink size={14} /></TrackedExternalLink></figcaption></figure><button hidden={items.length === 1} className="gallery-modal-next" type="button" aria-label="Next photograph" onClick={() => openPhoto(items[(activeIndex + 1) % items.length].id)}><ChevronRight /></button></section></div>}
   </>;
 }

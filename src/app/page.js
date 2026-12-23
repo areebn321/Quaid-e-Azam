@@ -7,6 +7,7 @@ import LegacyHashRedirect from "@/components/LegacyHashRedirect";
 import { timeline } from "@/data/timeline";
 import { gallery } from "@/data/gallery";
 import { speechRecords } from "@/data/journey";
+import { pageMetadata } from "@/lib/site";
 
 const highlights = [timeline[5], timeline[9], timeline[11], timeline[12]];
 const featuredPhoto = gallery.find((item) => item.id === "lahore-1940");
@@ -19,11 +20,12 @@ const archivePaths = [
   { title: "Browse all records", description: "Open the full archive or search events, dates, people, quotations, speeches, and photographs.", href: "/archive", icon: Search },
 ];
 
-export const metadata = {
-  title: "Home",
+export const metadata = pageMetadata({
+  title: "Jinnah Legacy | Muhammad Ali Jinnah",
+  titleAbsolute: true,
   description: "Discover Muhammad Ali Jinnah's life and leadership through a guided historical journey and a carefully sourced digital archive.",
-  alternates: { canonical: "/" },
-};
+  path: "/",
+});
 
 export default function Home() {
   return (
@@ -53,7 +55,7 @@ export default function Home() {
             <h2 className="serif">From the bar to the founding of a state.</h2>
           </div>
           <div>
-            <p className="reading-copy">Muhammad Ali Jinnah was a barrister and constitutional politician whose public life culminated in leading the Pakistan Movement. This archive follows that life through dated events, historical addresses, photographs, and records.</p>
+            <p className="reading-copy">Muhammad Ali Jinnah practised law in Bombay. In politics, he helped rival parties agree on a plan for self-government. Three decades later, he became Pakistan’s first Governor-General.</p>
             <div className="intro-dates"><span><small>Born</small><strong>25 December 1876 · Karachi</strong></span><span><small>Died</small><strong>11 September 1948 · Karachi</strong></span></div>
             <Link className="text-link" href="/biography">Read the biography <ArrowRight size={16} /></Link>
           </div>
@@ -70,11 +72,11 @@ export default function Home() {
 
       <section className="journey-preview section-shell" aria-labelledby="journey-preview-title">
         <div className="container-wide">
-          <div className="section-heading-row"><div><p className="eyebrow">A guided reading</p><h2 id="journey-preview-title" className="serif">Six chapters. One changing political landscape.</h2></div><Link className="text-link" href="/journey">Open the journey <ArrowRight size={16} /></Link></div>
+          <div className="section-heading-row"><div><p className="eyebrow">Guided journey</p><h2 id="journey-preview-title" className="serif">Six turning points in Jinnah’s life.</h2></div><Link className="text-link" href="/journey">Open the journey <ArrowRight size={16} /></Link></div>
           <div className="journey-preview-track" aria-label="Journey chapter preview">
             {[
               ["01", "Early life", "Karachi and education"],
-              ["02", "The law", "A constitutional career"],
+              ["02", "The law", "The Bombay courts"],
               ["03", "Politics", "Negotiation and representation"],
               ["04", "Movement", "The Lahore Resolution"],
               ["05", "Independence", "A new state's first year"],
@@ -96,13 +98,13 @@ export default function Home() {
       <section className="featured-record section-shell" aria-labelledby="featured-record-title">
         <div className="container-wide featured-record-grid">
           <Link href={`/gallery#photo-${featuredPhoto.id}`} className="featured-photo">
-            <Image src={featuredPhoto.image} alt={featuredPhoto.title} fill sizes="(max-width: 760px) 100vw, 48vw" />
+            <Image src={featuredPhoto.image} alt={featuredPhoto.alt} fill sizes="(max-width: 760px) 100vw, 48vw" />
             <span className="photo-caption"><strong>{featuredPhoto.title}</strong><small>{featuredPhoto.date} · {featuredPhoto.photographer}</small></span>
           </Link>
           <div className="featured-speech">
             <p className="eyebrow">A speech in context · {featuredSpeech.date}</p>
             <h2 id="featured-record-title" className="serif">The Constituent Assembly address</h2>
-            <p className="reading-copy">Jinnah addressed Pakistan&apos;s first Constituent Assembly on 11 August 1947. The archive marks this record as a speech excerpt and links to the National Assembly of Pakistan source.</p>
+            <p className="reading-copy">{featuredSpeech.summary}</p>
             <p className="source-note">Source: <TrackedExternalLink href={featuredSpeech.source} recordId={featuredSpeech.id}>{featuredSpeech.sourceName}</TrackedExternalLink></p>
             <Link className="text-link" href="/speeches#constituent-assembly-1947">Read the speech record <ArrowRight size={16} /></Link>
           </div>
@@ -116,7 +118,7 @@ export default function Home() {
         </div>
       </section>
 
-      <KnowledgeCheck />
+      <KnowledgeCheck variant="home" />
 
       <section className="home-closing section-shell"><div className="container-wide"><p className="eyebrow">Continue with the evidence</p><h2 className="serif">Explore the record. Read the sources. Form your own understanding.</h2><div><Link className="button button-primary" href="/archive">Open the full historical archive <ArrowUpRight size={16} /></Link><Link className="text-link" href="/sources">View source notes <ArrowRight size={16} /></Link></div></div></section>
     </>

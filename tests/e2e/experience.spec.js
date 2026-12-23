@@ -3,7 +3,7 @@ import path from "node:path";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const screenshots = path.resolve("artifacts/screenshots");
+const screenshots = path.resolve("artifacts/screenshots/live-audit");
 const viewports = [
   { name: "1440x900", width: 1440, height: 900 },
   { name: "1280x800", width: 1280, height: 800 },
@@ -23,7 +23,7 @@ test("homepage is immediate and has no horizontal overflow at required viewports
     expect(cursorStyle).not.toBe("none");
     const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
     expect(dimensions.width, `horizontal overflow at ${viewport.name}`).toBeLessThanOrEqual(dimensions.viewport);
-    await page.screenshot({ path: path.join(screenshots, `home-${viewport.name}.png`), fullPage: ["1440x900", "390x844"].includes(viewport.name) });
+    await page.screenshot({ path: path.join(screenshots, `after-home-${viewport.name}.png`), fullPage: false });
   }
 });
 
@@ -35,14 +35,11 @@ test("archive routes render their own titles", async ({ page }) => {
     ["/quotations", "Quotations"], ["/gallery", "Photographs"],
     ["/people", "People"], ["/places", "Historical Places"],
     ["/documents", "Historical Documents"], ["/sources", "Sources and Research Notes"],
-    ["/archive", "Jinnah"],
+    ["/archive", "Find a record in the archive"],
   ];
   for (const [route, title] of routes) {
     await page.goto(route);
     await expect(page.getByRole("heading", { level: 1, name: new RegExp(title, "i") })).toBeVisible();
-    if (["/journey", "/timeline", "/gallery", "/archive"].includes(route)) {
-      await page.screenshot({ path: path.join(screenshots, `${route.slice(1)}-1440x900.png`), fullPage: route !== "/archive" });
-    }
   }
 });
 
@@ -85,7 +82,7 @@ test("journey, timeline, gallery, and archive fit tablet and mobile layouts", as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/timeline");
   await page.getByRole("button", { name: "Next event" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Education Begins" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "School in Karachi" })).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
   await page.goto("/gallery");
   await page.getByRole("button", { name: /View record: Muhammad Ali Jinnah, 1945/ }).first().click();
@@ -163,7 +160,7 @@ test("preserved archive lightbox traps focus and restores its opener", async ({ 
 test("journey chapters, quiz feedback, and reduced motion remain usable", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/journey#movement");
-  await expect(page.getByRole("heading", { name: "Leadership of the Pakistan Movement" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Why did the Lahore Resolution say ‘states’?" })).toBeVisible();
   await page.goto("/");
   await page.locator('input[name="question-0"]').nth(1).check();
   await page.locator('input[name="question-1"]').nth(1).check();
@@ -176,7 +173,7 @@ test("journey chapters, quiz feedback, and reduced motion remain usable", async 
 test("legacy root hash links are redirected to the preserved archive", async ({ page }) => {
   await page.goto("/#quotes");
   await expect(page).toHaveURL(/\/archive#quotes$/);
-  await expect(page.getByRole("heading", { name: "Inspirational Quotations" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Quotations in context" })).toBeVisible();
 });
 
 test("mobile navigation, theme switching, and no-image-delay behavior work", async ({ page }) => {
@@ -236,7 +233,7 @@ test("primary routes load without browser console or failed-request errors", asy
     const failure = request.failure()?.errorText;
     if (failure && failure !== "net::ERR_ABORTED") errors.push(`request failed: ${request.url()} (${failure})`);
   });
-  for (const route of ["/", "/journey", "/timeline", "/biography", "/speeches", "/quotations", "/gallery", "/places", "/documents", "/sources", "/archive"]) {
+  for (const route of ["/", "/journey", "/timeline", "/biography", "/movement", "/speeches", "/quotations", "/gallery", "/people", "/places", "/documents", "/sources", "/archive"]) {
     await page.goto(route);
   }
   expect(errors).toEqual([]);

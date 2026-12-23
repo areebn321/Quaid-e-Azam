@@ -8,151 +8,17 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Copy,
   ExternalLink,
-  Share2,
   X,
 } from "lucide-react";
 import Reveal from "@/components/animations/Reveal";
-import { timeline } from "@/data/timeline";
-import { gallery } from "@/data/gallery";
+import { timeline, eventSources } from "@/data/timeline";
+import { documentRecords, sourceRecords } from "@/data/research";
+import { gallery, photos } from "@/data/gallery";
+import { assemblyExcerpt, quotationCredit, quotationRecords as quotes, speechRecords as speeches } from "@/data/journey";
+import ShareTextButtons from "@/components/ShareTextButtons";
+import { trackEngagement } from "@/lib/analytics";
 
-const speeches = [
-  {
-    title: "Address to the Constituent Assembly",
-    date: "11 August 1947",
-    location: "Karachi",
-    topic: "Constitutional governance",
-    excerpt:
-      "You are free; you are free to go to your temples, you are free to go to your mosques or to any other place of worship in this State of Pakistan. You may belong to any religion or caste or creed—that has nothing to do with the business of the State.",
-    urdu: "آپ آزاد ہیں؛ آپ اپنے مندر یا مسجد یا دیگر عبادت گاہ جانے کے لیے آزاد ہیں۔ آپ کسی مذہب، ذات یا عقیدے سے تعلق رکھتے ہوں—یہ ریاست کے کام سے متعلق نہیں۔",
-    source: "https://na.gov.pk/en/content.php?id=74",
-  },
-  {
-    title: "Address at the Transfer of Power Ceremony",
-    date: "14 August 1947",
-    location: "Karachi",
-    topic: "Independence",
-    excerpt:
-      "The historical address marked Pakistan's emergence as an independent Dominion and Jinnah's assumption of constitutional office.",
-    urdu: "یہ خطاب پاکستان کے آزاد ڈومینئن کے طور پر وجود اور قائداعظم کے آئینی منصب کے حوالے کا تاریخی ریکارڈ ہے۔",
-    source: "https://pid.gov.pk/site/profile/1",
-  },
-  {
-    title: "Message on Education",
-    date: "1947–1948",
-    location: "Pakistan",
-    topic: "Education",
-    excerpt:
-      "Jinnah repeatedly emphasized education, particularly scientific and technical education, as essential to national development.",
-    urdu: "قائداعظم نے تعلیم، خاص طور پر سائنسی اور تکنیکی تعلیم، کو قومی ترقی کے لیے بنیادی قرار دیا۔",
-    source: "https://fromjinnahtoquaid.gov.pk/",
-  },
-];
-const quotes = [
-  {
-    text: "You are free; you are free to go to your temples, you are free to go to your mosques or to any other place of worship in this State of Pakistan.",
-    category: "Justice",
-    author: "Quaid-e-Azam Muhammad Ali Jinnah",
-    date: "11 August 1947",
-    occasion:
-      "Presidential Address to the First Constituent Assembly of Pakistan",
-    source: "National Assembly of Pakistan",
-    url: "https://na.gov.pk/en/content.php?id=74",
-  },
-  {
-    text: "There is no doubt that the future of our State will and must greatly depend upon the type of education we give to our children.",
-    category: "Education",
-    author: "Quaid-e-Azam Muhammad Ali Jinnah",
-    date: "Educational address, 1947",
-    occasion: "Message on Education",
-    source: "Quaid-i-Azam Academy",
-    url: "https://fromjinnahtoquaid.gov.pk/",
-  },
-  {
-    text: "Never forget our motto: Unity, Discipline and Faith.",
-    category: "Unity",
-    author: "Quaid-e-Azam Muhammad Ali Jinnah",
-    date: "30 October 1947",
-    occasion: "Broadcast Address, Radio Pakistan, Lahore",
-    source: "The Light",
-    url: "https://alahmadiyya.org/wp-content/uploads/magazines/english/the-light-pakistan/1947/the-light-19470908.pdf",
-  },
-  {
-    text: "I have no doubt that with Unity, Faith and Discipline we will compare with any nation of the world.",
-    category: "Faith",
-    author: "Quaid-e-Azam Muhammad Ali Jinnah",
-    date: "28 December 1947",
-    occasion: "Address to the Nation",
-    source: "Dawn",
-    url: "https://www.dawn.com/news/1362296",
-  },
-  {
-    text: "I sincerely hope that with your support and your co-operation we shall make this Constituent Assembly an example to the world.",
-    category: "Leadership",
-    author: "Quaid-e-Azam Muhammad Ali Jinnah",
-    date: "11 August 1947",
-    occasion:
-      "Presidential Address to the First Constituent Assembly of Pakistan",
-    source: "National Assembly of Pakistan",
-    url: "https://na.gov.pk/en/content.php?id=74",
-  },
-  {
-    text: "My guiding principle will be justice and complete impartiality, and I am sure that with your support and co-operation, I can look forward to Pakistan becoming one of the greatest nations of the world.",
-    category: "Justice",
-    author: "Quaid-e-Azam Muhammad Ali Jinnah",
-    date: "11 August 1947",
-    occasion:
-      "Presidential Address to the First Constituent Assembly of Pakistan",
-    source: "National Assembly of Pakistan",
-    url: "https://na.gov.pk/en/content.php?id=74",
-  },
-  {
-    text: "The Pakistan scheme is based on what Islam has taught us. Islam stands for equality of manhood. It stands for justice, fair play, nay generosity to non-Muslims, who are like brothers to us.",
-    category: "Justice",
-    author: "Quaid-e-Azam Muhammad Ali Jinnah",
-    date: "2 November 1941",
-    occasion: "Address at Aligarh",
-    source: "Jinnah 150, Quaid-i-Azam University",
-    url: "https://jinnah150.qau.edu.pk/quotes.php",
-  },
-  {
-    text: "Through our perseverance, labour and sacrifice we will make Pakistan a great and powerful nation. Pakistan has come to stay and no power on earth can destroy it.",
-    category: "Progress",
-    author: "Quaid-e-Azam Muhammad Ali Jinnah",
-    date: "17 February 1948",
-    occasion: "Address in Karachi",
-    source: "Jinnah 150, Quaid-i-Azam University",
-    url: "https://jinnah150.qau.edu.pk/quotes.php",
-  },
-  {
-    text: "Let us now plan to build and reconstruct and regenerate our great nation and our sovereign State of Pakistan.",
-    category: "Nation Building",
-    author: "Quaid-e-Azam Muhammad Ali Jinnah",
-    date: "31 August 1947",
-    occasion: "Address at Lahore",
-    source: "Jinnah 150, Quaid-i-Azam University",
-    url: "https://jinnah150.qau.edu.pk/quotes.php",
-  },
-  {
-    text: "God has given us a grand opportunity to show our worth as architects of a new State; let it not be said that we did not prove equal to the task.",
-    category: "Nation Building",
-    author: "Quaid-e-Azam Muhammad Ali Jinnah",
-    date: "11 October 1947",
-    occasion: "Address to Civil, Military and Air Force Officers",
-    source: "Wikiquote",
-    url: "https://en.wikiquote.org/wiki/Muhammad_Ali_Jinnah",
-  },
-  {
-    text: "No nation can rise to the height of glory unless your women are side by side with you.",
-    category: "Leadership",
-    author: "Quaid-e-Azam Muhammad Ali Jinnah",
-    date: "10 March 1944",
-    occasion: "Address to the Muslim University Union, Aligarh",
-    source: "FOSPAH Annual Report",
-    url: "https://www.fospah.gov.pk/SiteImage/Downloads/AR%20%2823-24%29.pdf",
-  },
-];
 const biography = [
   [
     "Birth and family",
@@ -167,7 +33,7 @@ const biography = [
   [
     "Journey to England",
     "1892",
-    "Jinnah traveled to England for legal education and joined Lincoln's Inn, studying constitutional government and law.",
+    "Jinnah left Karachi for England in 1892. In London he studied law at Lincoln’s Inn, which he entered the following year.",
   ],
   [
     "Call to the Bar",
@@ -182,7 +48,7 @@ const biography = [
   [
     "Congress and Muslim League",
     "1913 onward",
-    "Jinnah joined the All-India Muslim League while maintaining a period of engagement across constitutional politics, later becoming its principal leader.",
+    "Jinnah joined the All-India Muslim League in 1913 while still working with Congress. He later became the League’s president.",
   ],
   [
     "Constitutional struggle",
@@ -196,8 +62,8 @@ const biography = [
   ],
   [
     "Independence",
-    "14 August 1947",
-    "Pakistan came into existence and Jinnah became its first Governor-General, presiding over the Constituent Assembly.",
+    "August 1947",
+    "The Assembly elected Jinnah president on 11 August. The transfer ceremony took place on 14 August. He took the oath as Governor-General the next day.",
   ],
   [
     "Final years and legacy",
@@ -246,15 +112,7 @@ export default function Home() {
   const visibleQuotes =
     quoteCategory === "All"
       ? quotes
-      : quotes.filter((q) => q.category === quoteCategory);
-
-  const navigateToSection = (event, id) => {
-    event.preventDefault();
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    window.history.replaceState(null, "", `#${id}`);
-  };
+      : quotes.filter((q) => q.topic === quoteCategory);
 
   const closeLightbox = useCallback(() => {
     setLightbox(null);
@@ -295,17 +153,6 @@ export default function Home() {
     };
   }, [closeLightbox, lightbox, galleryItems.length]);
 
-  async function copyText(text) {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {}
-  }
-  async function shareText(text) {
-    if (navigator.share)
-      await navigator.share({ title: "Jinnah Legacy", text });
-    else copyText(text);
-  }
-
   return (
     <div id="home">
       <section
@@ -322,11 +169,11 @@ export default function Home() {
             src="/images/jinnah-1945.png"
             alt="Muhammad Ali Jinnah portrait, 1945"
             fill
-            priority
+
             sizes="(max-width: 760px) 78vw, 700px"
           />
         </div>
-        <div className="hero-caption">Karachi · 1945 · Archive portrait</div>
+        <div className="hero-caption">1945 · Archive portrait</div>
         <div className="container-wide hero-copy">
           <Reveal>
             <div className="eyebrow" style={{ marginBottom: 24 }}>
@@ -334,11 +181,11 @@ export default function Home() {
             </div>
           </Reveal>
           <Reveal delay={0.08} clip={false}>
-            <h1 className="serif hero-title" style={{ margin: 0 }}>
+            <h2 className="serif hero-title" style={{ margin: 0 }}>
               Jinnah
               <br />
               <span style={{ color: "var(--gold)" }}>Legacy</span>
-            </h1>
+            </h2>
           </Reveal>
           <Reveal delay={0.16}>
             <p
@@ -371,7 +218,7 @@ export default function Home() {
               <a
                 className="hero-action hero-action-primary"
                 href="#biography"
-                onClick={(event) => navigateToSection(event, "biography")}
+
                 style={{
                   height: 54,
                   padding: "0 22px",
@@ -388,7 +235,7 @@ export default function Home() {
               <a
                 className="hero-action hero-action-secondary"
                 href="#timeline"
-                onClick={(event) => navigateToSection(event, "timeline")}
+
                 style={{
                   height: 54,
                   padding: "0 22px",
@@ -446,7 +293,7 @@ export default function Home() {
                 alt="Muhammad Ali Jinnah, 1945"
                 fill
                 sizes="40vw"
-                style={{ objectFit: "cover" }}
+                style={{ objectFit: "contain", objectPosition: "center top" }}
               />
               <div
                 style={{
@@ -573,8 +420,7 @@ export default function Home() {
             <div className="timeline-archive-intro">
               <p className="eyebrow">1876–1948 · historical chronology</p>
               <h3 className="serif">Choose a year to read its event record.</h3>
-              <p>The chronology below remains available without WebGL, pinned scrolling, or motion.</p>
-              <Link className="source-link" href="/timeline">Open the accessible timeline</Link>
+              <Link className="source-link" href="/timeline">Explore the timeline with sources</Link>
             </div>
           </div>
           <section aria-labelledby="timeline-years-title">
@@ -604,6 +450,7 @@ export default function Home() {
               {timelineCategories.map((cat) => (
                 <button
                   key={cat}
+                  aria-pressed={timelineCategory === cat}
                   onClick={() => {
                     setTimelineCategory(cat);
                     setTimelineIndex(0);
@@ -656,6 +503,7 @@ export default function Home() {
                 {timelineItems.map((item, i) => (
                   <button
                     key={item.year + item.title}
+                    aria-pressed={i === timelineIndex}
                     onClick={() => setTimelineIndex(i)}
                     style={{
                       display: "block",
@@ -755,25 +603,25 @@ export default function Home() {
           {[
             [
               "The political setting",
-              "British India faced growing demands for representative government. Muslims sought constitutional safeguards for political participation in a system with uncertain majorities.",
-              "/images/jinnah-1945.png",
+              "As demands for self-government grew in British India, Muslim leaders wanted guarantees that their communities would have a voice in the new legislatures.",
+              photos["jinnah-1945"], eventSources[1916],
             ],
             [
               "Muslim League leadership",
-              "Jinnah joined the All-India Muslim League in 1913 and became its principal organizer, articulating a constitutional program for Muslim-majority provinces.",
-              "/images/liaquat-ali-khan.jpg",
+              "Jinnah joined the All-India Muslim League in 1913. He later led the party in pressing for greater powers for the provinces and a voice for Muslims in the central government.",
+              photos.liaquat, eventSources[1929],
             ],
             [
               "Lahore Resolution",
-              "At the League's Lahore session on 23 March 1940, the resolution called for independent or autonomous arrangements for Muslim-majority areas.",
-              "/images/lahore-working-committee-1940.jpg",
+              "At its March 1940 session in Lahore the League called for independent states in Muslim-majority areas in the north-west and east of British India.",
+              photos["lahore-1940"], eventSources[1940],
             ],
             [
               "Negotiations and independence",
-              "The 1946 elections and Cabinet Mission negotiations led into partition plans. Pakistan emerged on 14 August 1947, with Jinnah as Governor-General.",
-              "/images/mazar-e-quaid.webp",
+              "The 1946 elections and Cabinet Mission negotiations led into partition plans. Jinnah became Pakistan’s first Governor-General in August 1947.",
+              photos.mazar, eventSources[1947],
             ],
-          ].map(([title, text, image], i) => (
+          ].map(([title, text, image, source], i) => (
             <article
               key={title}
               className="movement-row"
@@ -802,12 +650,12 @@ export default function Home() {
                   </h3>
                   <p className="lead">{text}</p>
                   <a
-                    href="https://www.archives.gov.pk/MajorCollections.php"
+                    href={source.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="source-link"
                   >
-                    Open institutional reference
+                    {source.name}
                   </a>
                 </div>
               </Reveal>
@@ -821,14 +669,15 @@ export default function Home() {
                   }}
                 >
                   <Image
-                    src={image}
-                    alt={title}
+                    src={image.image}
+                    alt={image.alt}
                     fill
                     sizes="45vw"
                     className="image-card-image"
                     style={{ objectFit: "contain" }}
                   />
                 </div>
+                  <Link className="small-note" href={`/gallery#photo-${image.id}`}>{image.title} · {image.date}{image.licenseUrl && " · A.Savin"}</Link>
               </Reveal>
             </article>
           ))}
@@ -858,7 +707,8 @@ export default function Home() {
               {speeches.map((s, i) => (
                 <button
                   key={s.title}
-                  onClick={() => setSpeechIndex(i)}
+                  aria-pressed={i === speechIndex}
+                  onClick={() => { setSpeechIndex(i); trackEngagement("speech_open", { recordId: s.id }); }}
                   style={{
                     width: "100%",
                     textAlign: "start",
@@ -907,34 +757,11 @@ export default function Home() {
                   </h3>
                 </div>
               </div>
-              <blockquote
-                lang="en"
-                style={{
-                  fontSize: "clamp(20px,3vw,28px)",
-                  lineHeight: 1.7,
-                  borderInlineStart: "2px solid var(--gold)",
-                  paddingInlineStart: 24,
-                  margin: "24px 0",
-                }}
-              >
-                {speeches[speechIndex].excerpt}
-              </blockquote>
-              <p className="small-note">No verified Urdu translation is provided for this excerpt.</p>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {/* <button
-                  className="arrow-button"
-                  style={{
-                    width: "auto",
-                    padding: "0 14px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                  }}
-                  onClick={() => copyText(speeches[speechIndex].excerpt)}
-                >
-                  <Copy size={15} />
-                  Copy excerpt
-                </button> */}
+              <p className="record-type">{speeches[speechIndex].kind}</p>
+                {speechIndex === 0
+                  ? <blockquote className="reading-copy" lang="en">{assemblyExcerpt}</blockquote>
+                  : <p className="reading-copy">{speeches[speechIndex].summary}</p>}
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <a
                   className="source-link"
                   href={speeches[speechIndex].source}
@@ -947,8 +774,9 @@ export default function Home() {
                     gap: 8,
                   }}
                 >
-                  Open official source <ExternalLink size={15} />
+                  {speeches[speechIndex].sourceName} <ExternalLink size={15} />
                 </a>
+                {speeches[speechIndex].additionalSources?.map(source => <a key={source.url} className="source-link" href={source.url} target="_blank" rel="noreferrer">{source.name}</a>)}
               </div>
             </article>
           </div>
@@ -963,8 +791,9 @@ export default function Home() {
         <div className="container-wide">
           <Reveal>
             <div className="eyebrow">Words in context</div>
-            <h2 className="serif section-title">Inspirational Quotations</h2>
+            <h2 className="serif section-title">Quotations in context</h2>
           </Reveal>
+          <p className="source-status">Compare the wording of each passage with the records in the <Link href="/quotations">quotation collection</Link>.</p>
           <div
             className="quote-filter-tabs"
             style={{
@@ -986,6 +815,7 @@ export default function Home() {
             ].map((c) => (
               <button
                 key={c}
+                aria-pressed={c === quoteCategory}
                 onClick={() => setQuoteCategory(c)}
                 className={`filter-button my-1 ${quoteCategory === c ? "active" : ""}`}
               >
@@ -1015,7 +845,7 @@ export default function Home() {
                 }}
               >
                 <div>
-                  <span className="eyebrow">{q.category}</span>
+                  <span className="eyebrow">{q.topic}</span>
                   <blockquote
                     className="serif"
                     style={{
@@ -1027,38 +857,21 @@ export default function Home() {
                     “{q.text}”
                   </blockquote>
                   <p style={{ color: "var(--muted)", margin: "0 0 20px" }}>
-                    — {q.author}
+                    {q.provenance}
                   </p>
                 </div>
                 <div>
                   <small style={{ color: "var(--muted)" }}>
-                    {q.date} · {q.occasion} · {q.source}
+                    {q.date} · {q.occasion} · {q.sourceName}
                   </small>
                   <a
-                    href={q.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={`/quotations#${q.id}`}
                     className="source-link"
                     style={{ display: "inline-block", marginInlineStart: 10 }}
                   >
-                    Source
+                    Compare sources
                   </a>
-                  <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-                    <button
-                      className="arrow-button"
-                      onClick={() => copyText(q.text)}
-                      aria-label="Copy quotation"
-                    >
-                      <Copy size={16} />
-                    </button>
-                    <button
-                      className="arrow-button"
-                      onClick={() => shareText(q.text)}
-                      aria-label="Share quotation"
-                    >
-                      <Share2 size={16} />
-                    </button>
-                  </div>
+                  <ShareTextButtons title={q.title} text={quotationCredit(q)} />
                 </div>
               </article>
             ))}
@@ -1158,6 +971,7 @@ export default function Home() {
                 {galleryCategories.map((c) => (
                   <button
                     key={c}
+                    aria-pressed={c === galleryCategory}
                     onClick={() => setGalleryCategory(c)}
                     className={`filter-button my-1 ${galleryCategory === c ? "active" : ""}`}
                   >
@@ -1173,18 +987,18 @@ export default function Home() {
                     <button
                       key={item.id}
                       className="gallery-card"
-                      onClick={(event) => { lightboxTrigger.current = event.currentTarget; setLightbox(i); }}
+                      onClick={(event) => { lightboxTrigger.current = event.currentTarget; setLightbox(i); trackEngagement("gallery_open", { recordId: item.id }); }}
                     >
                       <div
                         className="image-card"
-                        style={{ position: "relative" }}
+                        style={{ position: "relative", width: "100%" }}
                       >
                         <Image
                           src={item.image}
-                          alt={item.title}
+                          alt={item.alt}
                           fill
                           sizes="(max-width: 760px) 78vw, 340px"
-                          style={{ objectFit: "cover" }}
+                          style={{ objectFit: item.imageFit, objectPosition: item.imagePosition }}
                         />
                         <div
                           style={{
@@ -1248,14 +1062,14 @@ export default function Home() {
                 "Wazir Mansion",
                 "Karachi",
                 "Associated with Jinnah's birth and childhood.",
-                "/images/wazir-mansion.webp",
+                photos.wazir,
                 "https://www.google.com/maps/search/?api=1&query=Wazir+Mansion+Karachi",
               ],
               [
                 "Mazar-e-Quaid",
                 "Karachi",
                 "Jinnah's national mausoleum and a central place of remembrance.",
-                "/images/mazar-e-quaid.webp",
+                photos.mazar,
                 "https://www.google.com/maps/search/?api=1&query=Mazar-e-Quaid+Karachi",
               ],
             ].map(([title, place, text, image, map]) => (
@@ -1263,11 +1077,11 @@ export default function Home() {
                 <article className="image-card">
                   <div style={{ position: "relative", aspectRatio: "16/10" }}>
                     <Image
-                      src={image}
-                      alt={title}
+                      src={image.image}
+                      alt={image.alt}
                       fill
                       sizes="50vw"
-                      style={{ objectFit: "cover" }}
+                      style={{ objectFit: "contain" }}
                     />
                   </div>
                   <div style={{ padding: 24 }}>
@@ -1281,13 +1095,14 @@ export default function Home() {
                     <p style={{ color: "var(--muted)", lineHeight: 1.7 }}>
                       {text}
                     </p>
+                    <p className="small-note"><Link href={`/gallery#photo-${image.id}`}>{image.imageCaption} · {image.license}</Link></p>
                     <a
                       href={map}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="source-link"
                     >
-                      Open actual location
+                      Open map
                     </a>
                   </div>
                 </article>
@@ -1305,44 +1120,7 @@ export default function Home() {
         <div className="container-wide">
           <div className="eyebrow">Primary & institutional sources</div>
           <h2 className="serif section-title">Historical Documents</h2>
-          {[
-            [
-              "Address to the Constituent Assembly",
-              "11 August 1947",
-              "National Assembly of Pakistan",
-              "https://na.gov.pk/en/content.php?id=74",
-            ],
-            [
-              "Quaid-i-Azam Papers",
-              "Collection",
-              "National Archives of Pakistan",
-              "https://www.archives.gov.pk/MajorCollections.php",
-            ],
-            [
-              "National Archives Gallery",
-              "Historical photographs",
-              "National Archives of Pakistan",
-              "https://www.archives.gov.pk/Gallery.php",
-            ],
-            [
-              "Quaid-i-Azam archival biography",
-              "Institutional archive",
-              "Quaid-i-Azam Academy",
-              "https://fromjinnahtoquaid.gov.pk/",
-            ],
-            [
-              "Muhammad Ali Jinnah profile",
-              "Official record",
-              "Press Information Department",
-              "https://pid.gov.pk/site/profile/1",
-            ],
-            [
-              "Archive Collection",
-              "Research materials",
-              "NIHCR",
-              "https://www.nihcr.edu.pk/ArchiveCollection.html",
-            ],
-          ].map(([title, date, institution, url], i) => (
+          {documentRecords.map(([title, date, institution, url], i) => (
             <article
               key={title}
               style={{
@@ -1412,19 +1190,19 @@ export default function Home() {
                 "Fatima Jinnah",
                 "Sister",
                 "Jinnah's sister and an important public figure and advocate in Pakistan's early history.",
-                "/images/fatima-jinnah.jpg",
+                photos.fatima,
               ],
               [
                 "Liaquat Ali Khan",
                 "Close associate",
-                "Jinnah's principal political lieutenant and Pakistan's first prime minister.",
-                "/images/liaquat-ali-khan.jpg",
+                "Jinnah’s close political colleague and Pakistan’s first prime minister.",
+                photos.liaquat,
               ],
               [
                 "Muslim League Working Committee",
                 "Political associates",
                 "Committee members at the All India Muslim League's Lahore session in March 1940.",
-                "/images/lahore-working-committee-1940.jpg",
+                photos["lahore-1940"],
               ],
             ].map(([title, role, text, image]) => (
               <article
@@ -1434,12 +1212,12 @@ export default function Home() {
               >
                 <div style={{ position: "relative", aspectRatio: "4/3" }}>
                   <Image
-                    src={image}
-                    alt={title}
+                    src={image.image}
+                    alt={image.alt}
                     fill
                     sizes="33vw"
                     style={{
-                      objectFit: "cover",
+                      objectFit: "contain",
                       objectPosition:
                         title === "Muslim League Working Committee"
                           ? "center"
@@ -1458,6 +1236,7 @@ export default function Home() {
                   <p style={{ color: "var(--muted)", lineHeight: 1.7 }}>
                     {text}
                   </p>
+                  <Link className="source-link" href={`/gallery#photo-${image.id}`}>View photograph and credits</Link>
                 </div>
               </article>
             ))}
@@ -1508,7 +1287,7 @@ export default function Home() {
                   {
                     [
                       "Jinnah's public career remains inseparable from representative government, constitutional argument, and equal citizenship.",
-                      "His repeated emphasis on education and technical competence continues to shape Pakistan's educational responsibility.",
+                      "In his 1947 message to educators, Jinnah called for scientific and technical training as Pakistan built its economy.",
                       "The Governor-Generalship, Constituent Assembly, and early public institutions form a central part of state-building memory.",
                     ][i]
                   }
@@ -1583,16 +1362,15 @@ export default function Home() {
               lineHeight: 1.35,
             }}
           >
-            &quot;You are free; you are free to go to your temples, you are free
-            to go to your mosques or to any other place of worship.&quot;
+            “{quotes[0].text}”
           </blockquote>
-          <a
-            href="#legacy"
+          <Link
+            href="/quotations#freedom-constituent-assembly"
             className="source-link"
             style={{ display: "inline-block", marginTop: 12 }}
           >
-            Read the historical context
-          </a>
+            11 August 1947 · Compare the Assembly transcript
+          </Link>
         </div>
       </section>
 
@@ -1612,26 +1390,7 @@ export default function Home() {
               marginTop: 38,
             }}
           >
-            {[
-              ["Quaid-i-Azam Academy", "https://fromjinnahtoquaid.gov.pk/"],
-              [
-                "Government of Pakistan — PID",
-                "https://pid.gov.pk/site/profile/1",
-              ],
-              [
-                "National Assembly — 11 August Address",
-                "https://na.gov.pk/en/content.php?id=74",
-              ],
-              ["National Archives of Pakistan", "https://www.archives.gov.pk/"],
-              [
-                "National Institute of Historical and Cultural Research",
-                "https://www.nihcr.edu.pk/",
-              ],
-              [
-                "Quaid-i-Azam Foundation",
-                "https://www.quaidiazamfoundation.org/",
-              ],
-            ].map(([name, url]) => (
+            {sourceRecords.map(([name, url]) => (
               <a
                 key={name}
                 href={url}
@@ -1707,7 +1466,7 @@ export default function Home() {
             >
               <Image
                 src={galleryItems[lightbox].image}
-                alt={galleryItems[lightbox].title}
+                alt={galleryItems[lightbox].alt}
                 fill
                 sizes="90vw"
                 style={{ objectFit: "contain" }}
@@ -1727,6 +1486,7 @@ export default function Home() {
               <p style={{ color: "var(--muted)" }}>
                 {galleryItems[lightbox].description}
               </p>
+              <p className="small-note">{galleryItems[lightbox].imageCaption}</p>
               <small>
                 {galleryItems[lightbox].photographer} ·{" "}
                 {galleryItems[lightbox].license}

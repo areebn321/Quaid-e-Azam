@@ -1,0 +1,131 @@
+{
+  "origin": "https://quaideazam.vercel.app",
+  "checkedAt": "2026-12-23T20:26:28.845Z",
+  "records": [
+    {
+      "route": "/",
+      "status": 200,
+      "title": "Home",
+      "canonical": "http://localhost:3000/",
+      "ogUrl": null,
+      "duplicateIDs": []
+    },
+    {
+      "route": "/journey",
+      "status": 200,
+      "title": "Guided Journey | Jinnah Legacy",
+      "canonical": "http://localhost:3000/journey",
+      "ogUrl": null,
+      "duplicateIDs": []
+    },
+    {
+      "route": "/archive",
+      "status": 200,
+      "title": "Full Historical Archive | Jinnah Legacy",
+      "canonical": "http://localhost:3000/archive",
+      "ogUrl": null,
+      "duplicateIDs": []
+    },
+    {
+      "route": "/gallery",
+      "status": 200,
+      "title": "Photographs | Jinnah Legacy",
+      "canonical": "http://localhost:3000/gallery",
+      "ogUrl": null,
+      "duplicateIDs": []
+    },
+    {
+      "route": "/people",
+      "status": 200,
+      "title": "People | Jinnah Legacy",
+      "canonical": "http://localhost:3000/people",
+      "ogUrl": null,
+      "duplicateIDs": []
+    },
+    {
+      "route": "/biography",
+      "status": 200,
+      "title": "Biography | Jinnah Legacy",
+      "canonical": "http://localhost:3000/biography",
+      "ogUrl": null,
+      "duplicateIDs": []
+    },
+    {
+      "route": "/movement",
+      "status": 200,
+      "title": "Pakistan Movement | Jinnah Legacy",
+      "canonical": "http://localhost:3000/movement",
+      "ogUrl": null,
+      "duplicateIDs": [
+        "political-leadership",
+        "political-leadership"
+      ]
+    },
+    {
+      "route": "/timeline",
+      "status": 200,
+      "title": "Historical Timeline | Jinnah Legacy",
+      "canonical": "http://localhost:3000/timeline",
+      "ogUrl": null,
+      "duplicateIDs": []
+    },
+    {
+      "route": "/speeches",
+      "status": 200,
+      "title": "Speeches and Addresses | Jinnah Legacy",
+      "canonical": "http://localhost:3000/speeches",
+      "ogUrl": null,
+      "duplicateIDs": []
+    },
+    {
+      "route": "/quotations",
+      "status": 200,
+      "title": "Quotations | Jinnah Legacy",
+      "canonical": "http://localhost:3000/quotations",
+      "ogUrl": null,
+      "duplicateIDs": []
+    },
+    {
+      "route": "/sources",
+      "status": 200,
+      "title": "Sources and Research Notes | Jinnah Legacy",
+      "canonical": "http://localhost:3000/sources",
+      "ogUrl": null,
+      "duplicateIDs": []
+    },
+    {
+      "route": "/places",
+      "status": 200,
+      "title": "Historical Places | Jinnah Legacy",
+      "canonical": "http://localhost:3000/places",
+      "ogUrl": null,
+      "duplicateIDs": []
+    },
+    {
+      "route": "/documents",
+      "status": 200,
+      "title": "Historical Documents | Jinnah Legacy",
+      "canonical": "http://localhost:3000/documents",
+      "ogUrl": null,
+      "duplicateIDs": []
+    }
+  ],
+  "robots": "User-Agent: *\nAllow: /\n\nSitemap: http://localhost:3000/sitemap.xml\n",
+  "sitemapURLs": [
+    "http://localhost:3000",
+    "http://localhost:3000/journey",
+    "http://localhost:3000/biography",
+    "http://localhost:3000/timeline",
+    "http://localhost:3000/movement",
+    "http://localhost:3000/speeches",
+    "http://localhost:3000/quotations",
+    "http://localhost:3000/gallery",
+    "http://localhost:3000/people",
+    "http://localhost:3000/places",
+    "http://localhost:3000/documents",
+    "http://localhost:3000/sources",
+    "http://localhost:3000/archive"
+  ],
+  "externalHosts": [],
+  "possibleTrackingPaths": []
+}

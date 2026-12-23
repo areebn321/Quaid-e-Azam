@@ -1,3 +1,5 @@
+import { documentRecords, sourceRecords } from "./research";
+import { biography } from "./biography";
 import { gallery } from "./gallery";
 import { journeyChapters, quotationRecords, speechRecords } from "./journey";
 import { timeline } from "./timeline";
@@ -16,7 +18,6 @@ const places = [
 ];
 
 const documents = [
-  { title: "Address to the Constituent Assembly", description: "11 August 1947 address; National Assembly of Pakistan source.", href: "/speeches#constituent-assembly-1947", keywords: "speech document 11 August 1947" },
   { title: "Historical Documents", description: "Official correspondence and publicly accessible archives.", href: "/documents", keywords: "archive records correspondence" },
   { title: "Fourteen Points", description: "Constitutional demands presented by Jinnah in 1929.", href: "/timeline#event-1929", keywords: "1929 constitutional safeguards provincial autonomy" },
 ];
@@ -28,8 +29,11 @@ const thematic = [
 ];
 
 export const searchIndex = [
-  ...timeline.map((item) => ({ title: `${item.title} (${item.year})`, description: `${item.date}. ${item.description} ${item.detail}`, category: "Timeline", href: `/timeline#event-${item.year}`, keywords: `${item.year} ${item.category} ${item.title}` })),
-  ...journeyChapters.map((item) => ({ title: item.title, description: `${item.period}. ${item.summary}`, category: "Journey", href: `/journey#${item.id}`, keywords: item.period })),
+  ...biography.map(item => ({ title: item.title, description: item.paragraphs[0], category: "Biography", href: `/biography#${item.id}`, keywords: [item.period, ...item.paragraphs.slice(1)].join(" ") })),
+  ...documentRecords.map(([title, date, institution], index) => ({ title, description: `${date} · ${institution}`, category: "Document", href: `/documents#document-${index + 1}` })),
+  ...sourceRecords.map(([title, , description], index) => ({ title, description, category: "Source", href: `/sources#source-${index + 1}` })),
+  ...timeline.map((item) => ({ title: `${item.title} (${item.year})`, description: `${item.date}. ${item.description}`, category: "Timeline", href: `/timeline#event-${item.year}`, keywords: `${item.year} ${item.category} ${item.title} ${item.detail}` })),
+  ...journeyChapters.map((item) => ({ title: item.title, description: `${item.period}. ${item.summary}`, category: "Journey", href: `/journey#${item.id}`, keywords: `${item.period} ${item.navTitle} ${item.meaning}` })),
   ...gallery.map((item) => ({ title: item.title, description: `${item.description} ${item.date}. ${item.license}`, category: "Photograph", href: `/gallery#photo-${item.id}`, keywords: `${item.category} ${item.photographer}` })),
   ...people.map((item) => ({ ...item, category: "Person" })),
   ...places.map((item) => ({ ...item, category: "Place" })),
@@ -40,7 +44,9 @@ export const searchIndex = [
 ];
 
 export function searchArchive(rawQuery) {
-  const query = rawQuery.trim().toLocaleLowerCase();
+  const aliases = { "14 points": "fourteen points", "photos": "photograph", "pictures": "photograph", "quotes": "quotation", "speeches": "speech", "pakistan resolution": "lahore resolution", "documents": "document" };
+  const normalized = rawQuery.trim().toLowerCase();
+  const query = Object.hasOwn(aliases, normalized) ? aliases[normalized] : normalized;
   if (!query) return [];
   const terms = query.split(/\s+/).filter(Boolean);
   return searchIndex

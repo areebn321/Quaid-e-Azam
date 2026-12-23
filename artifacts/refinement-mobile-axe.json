@@ -1,0 +1,70 @@
+[
+  {
+    "label": "/",
+    "violations": []
+  },
+  {
+    "label": "/journey",
+    "violations": []
+  },
+  {
+    "label": "/biography",
+    "violations": []
+  },
+  {
+    "label": "/timeline",
+    "violations": []
+  },
+  {
+    "label": "/movement",
+    "violations": []
+  },
+  {
+    "label": "/speeches",
+    "violations": []
+  },
+  {
+    "label": "/quotations",
+    "violations": []
+  },
+  {
+    "label": "/gallery",
+    "violations": []
+  },
+  {
+    "label": "/people",
+    "violations": []
+  },
+  {
+    "label": "/places",
+    "violations": []
+  },
+  {
+    "label": "/documents",
+    "violations": []
+  },
+  {
+    "label": "/sources",
+    "violations": []
+  },
+  {
+    "label": "/archive",
+    "violations": []
+  },
+  {
+    "label": "Open navigation",
+    "violations": []
+  },
+  {
+    "label": "Search results",
+    "violations": []
+  },
+  {
+    "label": "Photograph dialog",
+    "violations": []
+  },
+  {
+    "label": "Quiz feedback",
+    "violations": []
+  }
+]

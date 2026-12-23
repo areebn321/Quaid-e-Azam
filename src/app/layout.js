@@ -3,12 +3,13 @@ import Providers from "@/components/layout/Providers";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Manrope, Playfair_Display } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 
 const displayFont = Playfair_Display({ subsets:["latin"], weight:["500","600","700"], variable:"--font-display", display:"swap" });
 const manrope = Manrope({ subsets:["latin"], variable:"--font-manrope", display:"swap" });
 
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Jinnah Legacy | Muhammad Ali Jinnah",
     template: "%s | Jinnah Legacy",
@@ -20,18 +21,13 @@ export const metadata = {
     shortcut: [{ url: "/favicon-jinnah.png?v=2", type: "image/png" }],
     apple: [{ url: "/favicon-jinnah.png?v=2", type: "image/png" }],
   },
-  openGraph: {
-    title: "Jinnah Legacy",
-    description: "One Nation. One Vision. An Enduring Legacy.",
-    type: "website",
-  },
-  alternates: { canonical: "/" },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${displayFont.variable} ${manrope.variable}`}>
-      <body>
+    <html lang="en" dir="ltr" suppressHydrationWarning className={`${displayFont.variable} ${manrope.variable}`}>
+      <body id="top">
         <Providers>
           <Header />
           <main>{children}</main>
