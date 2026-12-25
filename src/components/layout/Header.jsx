@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, Search, X } from "lucide-react";
 import { archiveLinks } from "@/data/collections";
+import SlidingIndicator from "../SlidingIndicator";
 import ThemeToggle from "./ThemeToggle";
 import SearchOverlay from "./SearchOverlay";
 
@@ -16,7 +18,12 @@ const links = [
   ["Archive", "/archive"],
 ];
 
+const collections = [...archiveLinks, ["Pakistan Movement", "/movement"], ["Sources", "/sources"]];
+
 export default function Header() {
+  const pathname = usePathname();
+  const collection = collections.find(([, href]) => href === pathname);
+  const currentLabel = (collection ?? links.find(([, href]) => href === pathname))?.[0];
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const menuButton = useRef(null);
@@ -62,11 +69,19 @@ export default function Header() {
             <Image src="/images/jinnah-portrait-medallion.png" alt="" width={42} height={42} priority />
             <span>
               <strong className="serif">JINNAH LEGACY</strong>
-              <small>Digital historical archive</small>
+              <small>
+                <span className="brand-description">Digital historical archive</span>
+                <span key={pathname} className="mobile-current-page" aria-hidden="true">{currentLabel}</span>
+              </small>
             </span>
           </Link>
           <nav className="primary-nav" aria-label="Primary navigation">
-            {links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+            {links.map(([label, href]) => {
+              const section = href === "/archive" && collection;
+              const current = pathname === href ? "page" : section ? "location" : undefined;
+              return <Link key={href} href={href} aria-current={current}>{label}</Link>;
+            })}
+            <SlidingIndicator selection={pathname} preview />
           </nav>
           <div className="site-header-actions">
             <button className="icon-button" type="button" onClick={() => setSearch(true)} aria-label="Search the archive">
@@ -86,9 +101,9 @@ export default function Header() {
               <div className="brand-lockup"><Image src="/images/jinnah-portrait-medallion.png" alt="" width={38} height={38} /><span><strong className="serif">JINNAH LEGACY</strong><small>Explore the archive</small></span></div>
               <button ref={closeButton} className="icon-button" type="button" onClick={() => setMenu(false)} aria-label="Close navigation menu"><X /></button>
             </div>
-            {links.map(([label, href], index) => <Link key={href} href={href} onClick={() => setMenu(false)}><span>{String(index + 1).padStart(2, "0")}</span>{label}</Link>)}
+            {links.map(([label, href], index) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setMenu(false)}><span>{String(index + 1).padStart(2, "0")}</span>{label}</Link>)}
             <div className="nav-collections">
-              {archiveLinks.map(([label, href]) => <Link key={href} href={href} onClick={() => setMenu(false)}>{label}</Link>)}
+              {collections.map(([label, href]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setMenu(false)}>{label}</Link>)}
             </div>
             <button className="nav-dialog-search" type="button" onClick={() => { setMenu(false); setSearch(true); }}><Search size={17} /> Search the archive</button>
           </nav>

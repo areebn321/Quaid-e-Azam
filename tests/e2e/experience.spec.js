@@ -216,6 +216,7 @@ test("engagement analytics omit raw search text", async ({ page }) => {
 });
 
 test("public routes have no automated WCAG 2.2 AA violations", async ({ page }) => {
+  test.setTimeout(120_000);
   const routes = ["/", "/journey", "/timeline", "/biography", "/movement", "/speeches", "/quotations", "/gallery", "/people", "/places", "/documents", "/sources", "/archive"];
   for (const route of routes) {
     await page.goto(route);

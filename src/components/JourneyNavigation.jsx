@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import SlidingIndicator from "./SlidingIndicator";
 import { trackEngagement } from "@/lib/analytics";
 
 export default function JourneyNavigation({ chapters }) {
@@ -36,5 +37,19 @@ export default function JourneyNavigation({ chapters }) {
     };
   }, [chapters]);
 
-  return <div className="journey-progress-wrap container-wide"><nav className="journey-chapter-nav" aria-label="Journey chapters">{chapters.map((chapter, index) => <a key={chapter.id} href={`#${chapter.id}`} aria-current={activeIndex === index ? "step" : undefined}><span>{String(index + 1).padStart(2, "0")}</span>{chapter.navTitle}</a>)}</nav><div className="journey-progress" role="progressbar" aria-label="Current journey chapter" aria-valuemin={1} aria-valuemax={chapters.length} aria-valuenow={activeIndex + 1}><span style={{ transform: `scaleX(${(activeIndex + 1) / chapters.length})` }} /></div></div>;
+  return (
+    <div className="journey-progress-wrap container-wide">
+      <nav className="journey-chapter-nav" aria-label="Journey chapters">
+        {chapters.map((chapter, index) => (
+          <a key={chapter.id} href={`#${chapter.id}`} aria-current={activeIndex === index ? "step" : undefined}>
+            <span>{String(index + 1).padStart(2, "0")}</span>{chapter.navTitle}
+          </a>
+        ))}
+        <SlidingIndicator selection={activeIndex} />
+      </nav>
+      <div className="journey-progress" role="progressbar" aria-label="Current journey chapter" aria-valuemin={1} aria-valuemax={chapters.length} aria-valuenow={activeIndex + 1}>
+        <span style={{ transform: `scaleX(${(activeIndex + 1) / chapters.length})` }} />
+      </div>
+    </div>
+  );
 }

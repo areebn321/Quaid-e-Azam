@@ -1,6 +1,6 @@
 # Jinnah Legacy refinement review
 
-The changes are in the local working tree. The [public website](https://quaideazam.vercel.app/) still serves the earlier version. No push, deployment, third-party tracker or remote configuration change was made.
+The original live snapshot records the site before refinement. A later check of the [public homepage](https://quaideazam.vercel.app/) found the corrected canonical and title. The latest selected navigation state was tested on the local production build. I made no push, deployment or remote configuration change.
 
 ## What changed
 
@@ -11,7 +11,7 @@ The changes are in the local working tree. The [public website](https://quaideaz
 | Portraits | Fatima Jinnah’s face and part of Liaquat Ali Khan’s head fell outside their frames | Complete portraits on the gallery and people pages, with image-specific proportions and captions |
 | Journey | Biography repeated the introductory text | Six questions, short chapters, six different photographs and direct references. The optional quiz gives four explanations and four onward links |
 | Biography | Reused journey paragraphs | Six separate chapters trace the school register, legal career, family events, constitutional proposals, cabinet and final year |
-| Navigation | Combined People and Places link and three records with the same political leadership ID | Separate footer links and six mobile collection shortcuts. The 1913 link still works. 1916 and 1947 have distinct anchors |
+| Navigation | Combined People and Places link and three records with the same political leadership ID | Separate footer links and eight mobile collection shortcuts. The current page is selected across the site. The 1913 link still works. 1916 and 1947 have distinct anchors |
 | Measurement | No browser analytics provider identified in the inspected page loads | Local event hooks distinguish visits, chapter exposure, results opened, source interactions and quiz completion |
 
 Compare [the live route inventory](refinement-live.json) and [the local metadata and internal link inventory](refinement-build.json). The raw local canonical for the root may omit the final slash. The test compares parsed absolute URLs.
@@ -29,6 +29,20 @@ The left column shows the public deployment. The right column shows a local prod
 
 Additional views include the [mobile archive](screenshots/live-audit/after-archive-390x844.png), [mobile Fatima Jinnah record](screenshots/live-audit/after-gallery-fatima-390x844.png), [tablet timeline](screenshots/live-audit/after-timeline-768x1024.png), [tablet homepage](screenshots/live-audit/after-home-768x1024.png) and [guided journey](screenshots/live-audit/after-journey-1440x900.png).
 
+### Current navigation
+
+The [desktop header](screenshots/live-audit/after-timeline-1440x900.png) uses a [sliding underline](screenshots/live-audit/navigation-slide.webm) that follows navigation and previews links on hover. It returns to the current page when the pointer leaves. Visitors who prefer reduced motion get instant selection. Subcollections highlight Archive as their parent. The [mobile menu](screenshots/live-audit/after-selected-gallery-menu-360x800.png) and footer identify the exact page, and the mobile wordmark shows its name with the menu closed. The selected journey chapter follows the reading position.
+
+### Large-screen typography
+
+Above 1100 CSS pixels the site scales navigation, reading text, buttons, archive links, captions and source notes with the viewport. The display headings keep their existing sizes. At 1920 × 1080, the measured primary navigation grew from 12px to 18.72px, reading text from 17px to 21.68px and primary buttons from 13px to 18px. The desktop sizes are capped at 19px, 22px and 18px respectively.
+
+| 1920 × 1080 | Before | After |
+| --- | --- | --- |
+| Homepage | [Original sizes](screenshots/live-audit/type-before-home-1920x1080.png) | [Updated sizes](screenshots/live-audit/type-after-home-1920x1080.png) |
+| Timeline | [Original sizes](screenshots/live-audit/type-before-timeline-1920x1080.png) | [Updated sizes](screenshots/live-audit/type-after-timeline-1920x1080.png) |
+| Archive | [Original sizes](screenshots/live-audit/type-before-archive-1920x1080.png) | [Updated sizes](screenshots/live-audit/type-after-archive-1920x1080.png) |
+
 ## Collections and historical review
 
 The homepage, guided journey, biography, timeline, Pakistan Movement, speeches, quotations, gallery, people, places, documents, sources and full archive all remain available. The archive retains the long narrative and legacy links. Its timeline, quotations, speeches, photographs, institutions and documents now use shared data. The site retains 13 events, three speech records, eleven quotation records, six historical document links, two people profiles, two Karachi place records, six original gallery records and four quiz questions. The [barrister portrait from around 1910](https://commons.wikimedia.org/wiki/File:Mohammad_Ali_Jinnah,_1910.jpg) brings the gallery to seven records.
@@ -42,14 +56,14 @@ The homepage, guided journey, biography, timeline, Pakistan Movement, speeches, 
 
 ## Validation
 
-The production build, lint and 28 Chromium regression tests passed. The [test suite](../tests/e2e/) includes routing, browser history, filter restoration, keyboard focus, mobile navigation, Escape, photograph controls, reduced motion, a timeline without WebGL, delayed imagery, search, quiz feedback and local engagement events.
+The production build, lint and 32 Chromium regression tests passed. The [test suite](../tests/e2e/) includes routing, browser history, filter restoration, keyboard focus, mobile navigation, Escape, photograph controls, reduced motion, a timeline without WebGL, delayed imagery, search, quiz feedback and local engagement events.
 
 | Check | Result |
 | --- | --- |
 | Route and fragment validation | 104 distinct internal links resolved, including destinations for 73 search records. No duplicate IDs detected. All 13 timeline years have source links. |
 | Legacy navigation | All 14 legacy homepage fragments opened their archive sections. The six movement destinations cleared the fixed header. Back returned from the Lahore record to the previous journey position. |
 | Search | 1929, Lahore Resolution, Fatima Jinnah, Fourteen Points, Education, 11 August 1947, Wazir Mansion, the “14 points” alias and a zero-result query passed. |
-| Desktop and mobile layouts | All 13 routes checked at 1440 × 900, 1280 × 800, 768 × 1024, 390 × 844 and 360 × 800. No page-width overflow, failed image decodes or hidden pointers detected in the tested controls. Each size included 54 rendered image elements across the routes. |
+| Desktop and mobile layouts | All 13 routes checked at 2560 × 1440, 1920 × 1080, 1440 × 900, 1280 × 800, 768 × 1024, 390 × 844 and 360 × 800. No page-width overflow, failed image decodes or hidden pointers detected in the tested controls. Each size included 54 rendered image elements across the routes. |
 | Visual review | Desktop, tablet and phone screenshots exposed overlapping year labels and tablet hero text over the portrait. The adjusted layouts keep the controls clear. Portrait checks cover both people in both collections. |
 | Accessibility | axe found zero violations under the selected WCAG 2.0, 2.1 and 2.2 A/AA rules on all 13 routes in both themes. Additional [mobile checks](refinement-mobile-axe.json) covered all 13 routes plus open navigation, search results, the photograph dialog and submitted quiz. |
 | Console and resource checks | No browser console errors, page exceptions or unexpected request failures in the primary route sweep. |
@@ -59,7 +73,7 @@ The browser was Chromium on Windows. Responsive testing used emulated viewports,
 
 ## Performance
 
-Lighthouse 13.9.1 ran against production builds on localhost using Chromium 161 with simulated throttling. The homepage baseline is the existing pre-refinement local profile. Desktop used 1350 × 940. The matched mobile comparison used 390 × 844 with device scale 1. The additional standard mobile runs used 412 × 823 with device scale 1.75. The live site supplied the screenshots and metadata baseline. The table links to individual JSON reports and shows first contentful paint (FCP), largest contentful paint (LCP), total blocking time (TBT) and cumulative layout shift (CLS).
+Lighthouse 13.9.1 ran against production builds on localhost using Chromium 161 with simulated throttling. The homepage baseline is the existing pre-refinement local profile. The performance profiles and extra touch scans were taken before the final navigation and typography updates. The full browser suite and both theme scans cover that update. Desktop used 1350 × 940. The matched mobile comparison used 390 × 844 with device scale 1. The additional standard mobile runs used 412 × 823 with device scale 1.75. The live site supplied the screenshots and metadata baseline. The table links to individual JSON reports and shows first contentful paint (FCP), largest contentful paint (LCP), total blocking time (TBT) and cumulative layout shift (CLS).
 
 | Page | Performance | Accessibility | Best practices | SEO | FCP ms | LCP ms | TBT ms | CLS | KiB transferred |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -107,6 +121,7 @@ The live inspection recorded external hosts and possible analytics paths at page
 
 - [`src/components/GalleryExplorer.jsx`](../src/components/GalleryExplorer.jsx)
 - [`src/components/JourneyNavigation.jsx`](../src/components/JourneyNavigation.jsx)
+- [`src/components/SlidingIndicator.jsx`](../src/components/SlidingIndicator.jsx)
 - [`src/components/KnowledgeCheck.jsx`](../src/components/KnowledgeCheck.jsx)
 - [`src/components/TimelineExplorer.jsx`](../src/components/TimelineExplorer.jsx)
 - [`src/components/layout/Footer.jsx`](../src/components/layout/Footer.jsx)

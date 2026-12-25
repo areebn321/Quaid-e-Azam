@@ -66,7 +66,7 @@ test("metadata, source links, unique IDs and all internal archive targets", asyn
   console.log(links.size, "unique internal links checked, including", searchIndex.length, "search records");
 });
 
-for (const [width, height] of [[1440,900], [1280,800], [768,1024], [390,844], [360,800]]) {
+for (const [width, height] of [[1920,1080], [2560,1440], [1440,900], [1280,800], [768,1024], [390,844], [360,800]]) {
   test(`all routes at ${width}x${height} load images and fit the viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -83,7 +83,7 @@ for (const [width, height] of [[1440,900], [1280,800], [768,1024], [390,844], [3
           missing: images.filter(image => !image.hasAttribute("alt") || !image.naturalWidth).map(image => image.currentSrc),
           overflow: document.documentElement.scrollWidth - innerWidth,
           hiddenCursor: [...document.querySelectorAll("body, a, input, button")].some(node => getComputedStyle(node).cursor === "none"),
-          clipped: [...document.querySelectorAll("h1, h2, .archive-directory-links strong, .reading-copy")].filter(node => node.scrollWidth > node.clientWidth + 2 && node.clientWidth > 0).map(node => node.textContent.slice(0, 36)),
+          clipped: [...document.querySelectorAll("h1, h2, .archive-directory-links strong, .reading-copy, .primary-nav a, .journey-chapter-nav a, .gallery-record-copy dd, .journey-preview-track strong, .site-header-inner, .footer-link-group a")].filter(node => node.scrollWidth > node.clientWidth + 2 && node.clientWidth > 0).map(node => node.textContent.slice(0, 36)),
         };
       });
       imageCount += result.count;
@@ -93,6 +93,29 @@ for (const [width, height] of [[1440,900], [1280,800], [768,1024], [390,844], [3
       expect.soft(result.clipped, route).toEqual([]);
       if (["/gallery", "/people", "/journey", "/archive", "/timeline"].includes(route) && [1440, 768, 390].includes(width)) {
         await page.screenshot({ path: path.join(output, `after-${route.slice(1)}-${width}x${height}.png`) });
+      }
+      if (width >= 1280 && route === "/") {
+        await expectIndicator(page, ".primary-nav");
+        const sizes = await page.evaluate(() => {
+          const size = selector => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+          const buttons = [...document.querySelectorAll(".home-hero-actions a")];
+          return {
+            nav: size(".primary-nav a"),
+            body: size(".reading-copy"),
+            action: size(".home-hero-actions a"),
+            label: size(".hero-note"),
+            aligned: buttons[0].offsetTop === buttons[1].offsetTop,
+          };
+        });
+        console.log(width, "desktop typography", sizes);
+        expect(sizes.nav).toBeGreaterThanOrEqual(width >= 1920 ? 18 : 16);
+        expect(sizes.body).toBeGreaterThanOrEqual(width >= 1920 ? 21 : 19);
+        expect(sizes.action).toBeGreaterThanOrEqual(16);
+        expect(sizes.label).toBeGreaterThanOrEqual(15);
+        expect(sizes.aligned).toBe(true);
+      }
+      if (width === 1920 && ["/","/archive","/timeline","/biography","/journey"].includes(route)) {
+        await page.screenshot({path:path.join(output, `type-after-${route.slice(1) || "home"}-1920x1080.png`)});
       }
       if (route === "/timeline") {
         expect(await page.locator(".timeline-year-rail button").evaluateAll(buttons => buttons.every(button => {
@@ -229,7 +252,7 @@ test("mobile drawer, direct photo, keyboard controls, and return from related co
   await page.setViewportSize({width:360,height:800});
   await page.goto("/");
   await page.getByRole("button", {name:"Open navigation menu"}).click();
-  await expect(page.locator(".nav-collections a")).toHaveCount(6);
+  await expect(page.locator(".nav-collections a")).toHaveCount(8);
   await page.getByRole("dialog").getByRole("link", {name:"People",exact:true}).click();
   await expect(page.locator("#fatima-jinnah")).toBeInViewport();
   await page.goto("/gallery#photo-fatima");
@@ -284,4 +307,93 @@ test("gallery and speech opens, source clicks and private properties", async ({ 
   expect(await page.evaluate(() => window.events.find(item => item.event === "source_open"))).toEqual({
     event:"source_open", properties:{recordId:"constituent-assembly-1947"}
   });
+});
+
+test("current navigation follows every route, history and deep links", async ({page}) => {
+  await page.setViewportSize({width: 1440,height: 900});
+  const primary = ["/", "/journey", "/biography", "/timeline", "/archive"];
+  for (const route of routes) {
+    await page.goto(route);
+    const selected = page.locator(".primary-nav [aria-current]");
+    await expect(selected).toHaveCount(1);
+    await expect(selected).toHaveAttribute("href", primary.includes(route) ? route : "/archive");
+    await expect(selected).toHaveAttribute("aria-current", primary.includes(route) ? "page" : "location");
+    await expectIndicator(page, ".primary-nav");
+    await expect(page.locator("#footer a[aria-current=page]")).toHaveAttribute("href",route);
+    await page.setViewportSize({width:360, height:800});
+    await expect(page.locator(".mobile-current-page")).toBeVisible();
+    await page.getByRole("button",{name:"Open navigation menu"}).click();
+    const item = page.locator(".nav-dialog a[aria-current]");
+    await expect(item).toHaveCount(1);
+    await expect(item).toHaveAttribute("href", route);
+    await expect(item).toHaveCSS("text-decoration-line","underline");
+    if (route === "/gallery") await page.screenshot({path:path.join(output,"after-selected-gallery-menu-360x800.png")});
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({width:1440,height:900});
+  }
+  await page.goto("/timeline#event-1929");
+  await expect(page.locator(".primary-nav [aria-current]")).toHaveText("Timeline");
+  await page.locator('.primary-nav a[href="/journey"]').click();
+  await expect(page.locator(".primary-nav [aria-current]")).toHaveText("Journey");
+  await page.goBack();
+  await expect(page.locator(".primary-nav [aria-current]")).toHaveText("Timeline");
+  await page.goForward();
+  await expect(page.locator(".primary-nav [aria-current]")).toHaveText("Journey");
+});
+
+async function expectIndicator(page, navSelector, target = "a[aria-current]") {
+  const nav = page.locator(navSelector);
+  await expect(nav.locator(".sliding-indicator")).toBeVisible();
+  await expect.poll(() => nav.evaluate((element, selector) => {
+    const line = element.querySelector(".sliding-indicator").getBoundingClientRect();
+    const link = element.querySelector(selector).getBoundingClientRect();
+    return Math.max(Math.abs(line.left - link.left), Math.abs(line.right - link.right));
+  }, target)).toBeLessThan(1);
+}
+
+test("one underline slides on navigation and hover, respecting reduced motion", async ({page}) => {
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const nav = page.locator(".primary-nav");
+  const line = nav.locator(".sliding-indicator");
+  await expectIndicator(page, ".primary-nav");
+  const start = (await line.boundingBox()).x;
+  const destination = nav.locator('a[href="/biography"]');
+  await destination.focus();
+  // Take a sample halfway through the real transition without relying on wall time.
+  await line.evaluate(el => el.addEventListener("transitionrun", () => {
+    const slide = el.getAnimations().find(animation => animation.transitionProperty === "transform");
+    slide.pause();
+    slide.currentTime = slide.effect.getTiming().duration / 2;
+  }, {once:true}));
+  await page.keyboard.press("Enter");
+  await expect(destination).toHaveAttribute("aria-current","page");
+  await expect.poll(() => line.evaluate(el => el.getAnimations()[0]?.playState)).toBe("paused");
+  const halfway = (await line.boundingBox()).x;
+  expect(halfway).toBeGreaterThan(start + 1);
+  expect(halfway).toBeLessThan((await destination.boundingBox()).x - 1);
+  await line.evaluate(el => el.getAnimations()[0].play());
+  await expectIndicator(page, ".primary-nav");
+  await nav.locator('a[href="/timeline"]').hover();
+  await expectIndicator(page, ".primary-nav", 'a[href="/timeline"]');
+  await page.mouse.move(10,200);
+  await expectIndicator(page, ".primary-nav");
+  await page.goBack();
+  await expect(nav.locator("[aria-current]")).toHaveText("Home");
+  await expectIndicator(page, ".primary-nav");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await line.evaluate(el => el.addEventListener("transitionrun", () => el.dataset.moved = "true"));
+  await nav.locator('a[href="/journey"]').click();
+  await expect(nav.locator("[aria-current]")).toHaveText("Journey");
+  await expectIndicator(page, ".primary-nav");
+  await expectIndicator(page, ".journey-chapter-nav");
+  await expect(line).not.toHaveAttribute("data-moved", "true");
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('.journey-chapter-nav a[href="#movement"]').click();
+  await expect(page.locator(".journey-chapter-nav [aria-current]")).toHaveText(/Movement/);
+  await expectIndicator(page, ".journey-chapter-nav");
+  await page.setViewportSize({width:1280,height:800});
+  await expectIndicator(page, ".primary-nav");
 });
